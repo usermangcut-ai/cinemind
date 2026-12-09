@@ -256,7 +256,6 @@ Chênh lệch nhỏ hơn mức dao động giữa các lần chạy (±0,03) →
 Kết quả gốc đã lưu sẵn (không cần chạy lại):
 | File trong `docs/eval-results/` | Nội dung |
 |---|---|
-| `eval100-ket-qua.md` | Bảng kết quả 100 câu theo nhóm |
 | `eval100-cham-tung-cau.jsonl` | Từng câu: 10 phim engine trả + điểm giám khảo 0/1/2 kèm lý do chấm |
 | `so-sanh-embedding.md` | Top 10 của 3 model embedding cho cùng câu hỏi |
 | `hoi-thoai-nhieu-luot.md` | Log 9 kịch bản hội thoại nhiều lượt chạy thật |

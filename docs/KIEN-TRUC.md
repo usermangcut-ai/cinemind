@@ -1,6 +1,6 @@
 # CineMind — Kiến trúc & tra cứu kỹ thuật
 
-> Tài liệu chuẩn về **hệ thống làm gì, chạy thế nào, dữ liệu ra sao**. Bản trực quan có sơ đồ: [kien-truc.html](kien-truc.html).
+> Tài liệu chuẩn về **hệ thống làm gì, chạy thế nào, dữ liệu ra sao**.
 > Vì sao chọn từng thành phần (số liệu so sánh): [BAO-CAO-DANH-GIA.md](BAO-CAO-DANH-GIA.md) mục 5. Cài đặt: [HUONG-DAN-CAI-DAT.md](HUONG-DAN-CAI-DAT.md).
 
 ## 1. Tổng quan

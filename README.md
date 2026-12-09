@@ -192,10 +192,9 @@ cinemind/
 └── docs/
     ├── HUONG-DAN-CAI-DAT.md  cài đặt & chạy từng bước
     ├── KIEN-TRUC.md          kiến trúc, từng bước xử lý, dữ liệu, API, cấu hình, thuật ngữ
-    ├── kien-truc.html        bản trực quan có sơ đồ
     ├── BAO-CAO-DANH-GIA.md   đánh giá, thực nghiệm, quyết định (+ bản .docx)
     ├── CHANGELOG.md          lịch sử thay đổi & hướng phát triển
-    └── eval-results/         kết quả đánh giá gốc
+    └── eval-results/         kết quả đánh giá gốc (chấm từng câu, so embedding, log hội thoại)
 ```
 
 ---
@@ -255,7 +254,7 @@ cinemind/
 | Tài liệu | Dành cho | Nội dung |
 |---|---|---|
 | [Hướng dẫn cài đặt](docs/HUONG-DAN-CAI-DAT.md) | Người cài, chạy | Từng bước trên Windows, xử lý lỗi thường gặp |
-| [Kiến trúc](docs/KIEN-TRUC.md) · [bản trực quan](docs/kien-truc.html) | Người đọc hiểu, sửa code | Luồng xử lý 7 bước, cơ sở dữ liệu, API, cấu hình, thuật ngữ |
+| [Kiến trúc](docs/KIEN-TRUC.md) | Người đọc hiểu, sửa code | Luồng xử lý 7 bước, cơ sở dữ liệu, API, cấu hình, thuật ngữ |
 | [Báo cáo đánh giá](docs/BAO-CAO-DANH-GIA.md) ([.docx](docs/BAO-CAO-DANH-GIA.docx)) | Người bảo vệ, hội đồng | Phương pháp đo, số liệu, quyết định đã thử, hạn chế, câu hỏi thường gặp |
 | [Lịch sử thay đổi](docs/CHANGELOG.md) | Người tiếp quản | Các bước đã làm và hướng phát triển |
 

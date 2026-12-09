@@ -136,4 +136,4 @@ Nhắc: mỗi câu hỏi tốn ~2 cent trên tài khoản shopaikey của chủ 
 
 ## 7. Tham khảo khi cần hiểu sâu hơn (không bắt buộc đọc để cài)
 `README.md` (tổng quan, API) · `docs/KIEN-TRUC.md` (kiến trúc 7 bước, dữ liệu, cấu hình; mục 2 là cách nạp dữ liệu từ đầu — chỉ làm khi người dùng yêu cầu rõ và chấp nhận chi phí) ·
-`docs/kien-truc.html` (sơ đồ) · `docs/CHANGELOG.md` (lịch sử, trạng thái) · `docs/BAO-CAO-DANH-GIA.md` (số liệu đánh giá).
+`docs/CHANGELOG.md` (lịch sử, trạng thái) · `docs/BAO-CAO-DANH-GIA.md` (số liệu đánh giá).
