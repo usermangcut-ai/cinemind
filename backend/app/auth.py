@@ -5,7 +5,7 @@ Frontend gửi token qua header:  Authorization: Bearer <token>
 """
 import re
 import secrets
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, UTC
 
 import bcrypt
 import jwt
@@ -60,7 +60,7 @@ def check_password(pw: str, hashed: str) -> bool:
 
 
 def make_token(user_id: int) -> str:
-    exp = datetime.now(timezone.utc) + timedelta(days=TOKEN_DAYS)
+    exp = datetime.now(UTC) + timedelta(days=TOKEN_DAYS)
     return jwt.encode({"sub": str(user_id), "exp": exp}, SECRET, algorithm="HS256")
 
 
@@ -71,7 +71,7 @@ def current_user(authorization: str | None = Header(default=None)) -> dict:
     try:
         uid = int(jwt.decode(authorization[7:], SECRET, algorithms=["HS256"])["sub"])
     except (jwt.PyJWTError, KeyError, ValueError):
-        raise HTTPException(401, "Phiên đăng nhập đã hết hạn, hãy đăng nhập lại")
+        raise HTTPException(401, "Phiên đăng nhập đã hết hạn, hãy đăng nhập lại") from None
     with pool.connection() as conn:
         row = conn.execute("SELECT id, name, email FROM users WHERE id = %s", (uid,)).fetchone()
     if not row:

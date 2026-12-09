@@ -112,7 +112,7 @@ def api_movies(ids: str):
     try:
         id_list = [int(x) for x in ids.split(",") if x.strip()][:100]
     except ValueError:
-        raise HTTPException(400, "ids phải là danh sách số")
+        raise HTTPException(400, "ids phải là danh sách số") from None
     with pool.connection() as conn:
         return catalog(conn, id_list)
 

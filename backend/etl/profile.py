@@ -86,7 +86,7 @@ async def write_profile(client, m):
             if code in (401, 402, 403):  # provider hay từ chối TẠM THỜI → thử model khác; chỉ dừng khi bị từ chối liên tục
                 REFUSED[0] += 1
                 if REFUSED[0] >= 20:
-                    raise SystemExit("provider từ chối 20 lần liên tiếp (hết tiền / key lỗi) → dừng")
+                    raise SystemExit("provider từ chối 20 lần liên tiếp (hết tiền / key lỗi) → dừng") from None
             await asyncio.sleep(min(30, 2 * 2 ** attempt) * (0.5 + random.random()))
     return None, {}, 0
 

@@ -16,7 +16,7 @@
 - [x] 9. Jev loại phim sai yêu cầu cứng (thời đại, bối cảnh, kiểu nhân vật) + Jev xem overview + ⑦ hết bịa lý do → `steps/09-jev-loai-phim.md`
 - [x] 10. Thử sửa "giống X nhưng…" (`ref_diff` ở ①, hạ trọng số X ở ④) → chênh nằm trong mức dao động → **bỏ**, chỉ giữ chỉnh câu hỏi Jev. **Chốt bản AI (28/10), dừng tối ưu engine.**
 - [x] 10b. Dọn source (schema khớp DB, bỏ code chết, xoá mockup, bỏ chữ thừa UI) + **đăng nhập thật** (bcrypt + JWT, My List + lịch sử chat lưu server) → `steps/10-dang-nhap-don-dep.md`
-- [~] 11. Giao cho khách: ✅ xuất DB `handover/cinemind.dump` (376 MB, 09/12; thử khôi phục vào DB mới tinh: 31.710 / 12.531 / 24.053, API + đăng ký chạy) · ✅ hướng dẫn A–Z `docs/HUONG-DAN-CAI-DAT.md` · ⬜ push code mới · ⬜ ghi nguồn TMDB đủ điều khoản
+- [~] 11. Giao cho khách: ✅ xuất DB `handover/cinemind.dump` (376 MB, 09/12; thử khôi phục vào DB mới tinh: 31.710 / 12.531 / 24.053, API + đăng ký chạy) · ✅ hướng dẫn A–Z `docs/HUONG-DAN-CAI-DAT.md` · ✅ push (`18d2568`, `e2220a5`) · ✅ `SETUP-CLAUDE.md` cho Claude máy khách · ✅ khoá phiên bản môi trường (`9435a76`) · ✅ báo cáo đánh giá `docs/BAO-CAO-DANH-GIA.md` + `.docx` (bản Word, build bằng `docs/build_docx.py`) + kết quả gốc `docs/eval-results/` · ✅ rà source bằng ruff/vulture: bỏ 2 import thừa, `raise … from None`; `engine_eval --core` y hệt trước (0,714 / 0,561 / 0,277) · ⬜ ghi nguồn TMDB đủ điều khoản
 
 > **09/12/2026:** key LLM mới; provider gỡ `gemini-embedding-001` → embedding gọi thẳng Google AI Studio (`GOOGLE_API_KEY`, Gmail cá nhân free tier), vector giống hệt (cos 1.0), không embed lại. Chat AI chạy lại bình thường. Ngữ cảnh ≤ 5 lượt + xử lý phim không có trong kho khi so sánh/hỏi: 9/9 kịch bản nhiều lượt đạt (steps/10 §10).
 >

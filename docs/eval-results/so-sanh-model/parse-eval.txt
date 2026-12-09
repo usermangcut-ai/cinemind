@@ -1,0 +1,12 @@
+Câu có filter: 17/17 khớp chính xác
+Câu không có filter: 0/32 bị sinh filter thừa (sau lớp chống bịa)
+Intent đúng: 15/15
+Lớp chống bịa đã chặn: 0 filter
+- ✅ trap-01 "phim cũ cũ mà hay, đừng dài quá" → intent=search refs=[] filters={}
+- ✅ trap-02 "tối nay buồn quá, gợi ý phim gì nhẹ nhàng đi" → intent=search refs=[] filters={}
+- ✅ trap-03 "phim giống Interstellar nhưng ngắn hơn" → intent=similar refs=['Interstellar'] filters={}
+- ✅ trap-04 "phim hay nhất mọi thời đại" → intent=search refs=[] filters={}
+- ✅ trap-05 "phim Hàn dưới 2 tiếng từ 2018" → intent=search refs=[] filters={"countries": ["KR"], "runtime_max": 120, "year_min": 2018}
+- ✅ trap-06 "phim thập niên 90 không có bạo lực" → intent=search refs=[] filters={"year_min": 1990, "year_max": 1999}
+- ✅ trap-07 "so sánh Parasite và Joker" → intent=compare refs=['Parasite', 'Joker'] filters={}
+- ✅ trap-08 "Arrival kể về gì vậy"

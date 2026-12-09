@@ -6,7 +6,6 @@
 - "Đội ngũ" tính bằng CODE từ cast/crew thật (không để AI đoán); chỉ có khi có phim tham chiếu.
 Mọi id LLM trả về đều bị lọc theo danh sách ứng viên → không thể bịa phim.
 """
-import json
 import time
 from concurrent.futures import ThreadPoolExecutor
 

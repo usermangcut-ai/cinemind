@@ -94,24 +94,27 @@ flowchart LR
 
 ## 📊 Kết quả đánh giá
 
-**100 câu hỏi viết theo cách người thật xin gợi ý phim** (dựa trên nghiên cứu về r/ifyoulikeblank, Reddit-Movie), chấm từng phim trong top 10 bằng một LLM giám khảo khác model của engine:
+**100 câu hỏi viết theo cách người thật xin gợi ý phim** (dựa trên nghiên cứu về r/ifyoulikeblank, Reddit-Movie), chấm từng phim trong top 10 bằng một LLM giám khảo khác model của engine (`claude-haiku-4-5`):
 
-| Nhóm câu hỏi                                      | Số câu      | Phim hợp     | Rất hợp     |
-| ---------------------------------------------------- | ------------- | ------------- | ------------- |
-| Giống phim X                                        | 19            | 93%           | 48%           |
-| Tâm trạng / cảm xúc                              | 14            | 99%           | 77%           |
-| Mô tả cốt truyện / chủ đề                     | 10            | 99%           | 77%           |
-| Điều kiện rõ (năm, quốc gia, thể loại…)     | 12            | 92%           | 70%           |
-| Hoàn cảnh xem (người yêu, cả nhà…)           | 7             | 97%           | 73%           |
-| Loại trừ ("không máu me", "không phải Disney") | 6             | 97%           | 78%           |
-| Series                                               | 8             | 92%           | 52%           |
-| Theo đạo diễn / diễn viên                       | 4             | 98%           | 92%           |
-| Cách gõ Việt (không dấu, sai, tiếng lóng)     | 8             | 95%           | 52%           |
-| Hỏi tiếp lượt 2                                  | 4             | 95%           | 70%           |
-| Pha trộn nhiều phim                                | 5             | 84%           | 36%           |
-| **Tổng**                                      | **100** | **95%** | **65%** |
+| Nhóm câu hỏi | Số câu | Phim hợp | Rất hợp |
+|---|---|---|---|
+| Giống phim X | 19 | 98% | 51% |
+| Tâm trạng / cảm xúc | 14 | 100% | 95% |
+| Mô tả cốt truyện / chủ đề | 10 | 100% | 89% |
+| Điều kiện rõ (năm, quốc gia, thể loại…) | 12 | 98% | 94% |
+| Hoàn cảnh xem (người yêu, cả nhà…) | 7 | 100% | 96% |
+| Loại trừ ("không máu me", "không phải Disney") | 6 | 97% | 90% |
+| Series | 8 | 98% | 69% |
+| Theo đạo diễn / diễn viên | 4 | 100% | 92% |
+| Cách gõ Việt (không dấu, sai, tiếng lóng) | 8 | 96% | 70% |
+| Hỏi tiếp lượt 2 | 4 | 100% | 80% |
+| Pha trộn nhiều phim | 5 | 96% | 48% |
+| Mơ hồ ("tối nay xem gì") | 3 | 100% | 70% |
+| **Tổng** | **100** | **98%** | **78%** |
 
-**100% câu hỏi có ít nhất 1 phim "rất hợp" trong top 3** · thời gian trả lời trung vị 10,7 s (thẻ phim hiện sau ~6 s) · ~2 cent / câu hỏi.
+**100% câu hỏi có ít nhất 1 phim "rất hợp" trong top 3** · phân tích câu hỏi: 19/19 lọc đúng, 0/39 bịa điều kiện · hội thoại nhiều lượt: 9/9 kịch bản đạt · trung vị 11,1 s (thẻ phim hiện sau ~6 s) · ~2,2 cent / câu hỏi.
+
+📄 **Báo cáo đầy đủ** (phương pháp, chỉ số, nhật ký quyết định, hạn chế, câu hỏi bảo vệ): [docs/BAO-CAO-DANH-GIA.md](docs/BAO-CAO-DANH-GIA.md) · bản Word [docs/BAO-CAO-DANH-GIA.docx](docs/BAO-CAO-DANH-GIA.docx) · kết quả gốc từng câu: [docs/eval-results/](docs/eval-results/)
 
 <details>
 <summary><b>Các lựa chọn khác đã được đo và loại</b></summary>

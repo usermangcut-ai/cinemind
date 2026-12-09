@@ -28,7 +28,7 @@ def main(model=config.EMBED_MODEL, batch=256, tv=False):
             print(f"đổi cột dense: {cur_type} → halfvec({dim})")
             conn.execute("DROP INDEX IF EXISTS movies_dense_hnsw")
             conn.execute(f"ALTER TABLE movies ALTER COLUMN dense TYPE halfvec({dim}) USING NULL")
-            conn.execute(f"CREATE INDEX movies_dense_hnsw ON movies USING hnsw (dense halfvec_cosine_ops)")
+            conn.execute("CREATE INDEX movies_dense_hnsw ON movies USING hnsw (dense halfvec_cosine_ops)")
             conn.commit()
 
         # phim: chỉ embed khi đã có hồ sơ · series (--tv): embed từ tóm tắt/từ khoá, không cần hồ sơ (chỉ làm phim tham chiếu)
