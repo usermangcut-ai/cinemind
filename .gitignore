@@ -30,5 +30,3 @@ handover/
 # log thô khi chạy thử nhiều lượt (eval/multiturn.py) — chỉ giữ ở máy
 docs/steps/*-raw*.md
 
-# tài liệu nội bộ (nhật ký từng bước, tiến độ) — chỉ ở máy dev
-docs/_noi-bo/
