@@ -95,29 +95,12 @@ def jev_rerank(query, ref, movies):
     return ok
 
 
-# ---------- qwen3-rerank (cross-encoder, 1 request cho cả danh sách) ----------
-def qwen_rerank(query, ref, movies):
-    q = query + (f" (giống phim {ref['title']}: {(ref.get('profile') or ref.get('overview') or '')[:300]})" if ref else "")
-    docs = [_card(m, 8) + " · " + (m.get("overview") or "")[:300] for m in movies]
-    with httpx.Client(timeout=30) as c:
-        r = c.post(config.LLM_BASE_URL.rstrip("/") + "/rerank", headers={"Authorization": f"Bearer {config.AUX_API_KEY}"},
-                   json={"model": "qwen3-rerank", "query": q, "documents": docs, "top_n": len(docs)})
-        r.raise_for_status()
-    out = {}
-    for x in r.json()["results"]:
-        m = movies[x["index"]]
-        rel = float(x["relevance_score"])
-        parts = _parts(rel, rel, ref, m)  # qwen chỉ cho 1 điểm → dùng chung cho Nội dung & Chủ đề
-        out[m["id"]] = {"parts": parts, "score": final_score(parts)}
-    return out
-
-
 # ---------- LLM ----------
 RANK_SYSTEM = """Bạn là chuyên gia tư vấn phim, trả lời tiếng Việt, giọng thân thiện ngắn gọn.
 Nhiệm vụ: chọn tối đa 10 phim HỢP NHẤT với yêu cầu từ danh sách ứng viên (CHỈ dùng id có trong danh sách), chấm điểm và viết lý do.
 Trả JSON:
 {
- "text": "1 câu mở đầu ngắn, có thể **in đậm** ý chính; nếu filter bị nới thì nói rõ",
+ "text": "1 câu mở đầu ngắn, có thể **in đậm** ý chính; nếu filter bị nới thì nói rõ. giọng đang trực tiếp gợi ý cho user (KHÔNG nhắc 'danh sách bạn đưa/cung cấp', KHÔNG nhắc 'hệ thống')",
  "picks": [{"id": 123, "nd": 0-10, "cd": 0-10, "vp": 0-1, "reason": "≤ 20 từ: vì sao hợp, cụ thể"}],
  "chips": ["2-3 câu user có thể BẤM để hỏi tiếp, viết như lời user, ≤ 8 từ, vd: 'Phim giống Arrival', 'Chỉ phim dưới 2 tiếng', 'Có phim Hàn nào không?'"]
 }
@@ -129,7 +112,7 @@ EXPLAIN_SYSTEM = """Bạn là chuyên gia tư vấn phim, trả lời tiếng Vi
 Các phim dưới đây ĐÃ được chọn và chấm điểm. Viết lời giới thiệu và lý do cho từng phim, giữ nguyên thứ tự.
 Lý do CHỈ nêu điều có thật trong thông tin phim; không gán điều kiện của user cho phim khi thông tin phim không thể hiện điều đó.
 Phim chỉ khớp một phần thì nói rõ phần khớp. Danh sách có thể ít hơn 10 phim; nếu Ghi chú nói kho ít phim đúng yêu cầu thì câu mở đầu nói thật điều đó.
-Trả JSON: {"text": "1-2 câu mở đầu", "reasons": {"<id dạng số, vd 4977>": "≤ 20 từ vì sao hợp"} — ĐỦ lý do cho MỌI phim,
+Trả JSON: {"text": "1-2 câu mở đầu, giọng đang trực tiếp gợi ý cho user (KHÔNG nhắc 'danh sách bạn đưa/cung cấp', KHÔNG nhắc 'hệ thống')", "reasons": {"<id dạng số, vd 4977>": "≤ 20 từ vì sao hợp"} — ĐỦ lý do cho MỌI phim,
  "chips": ["2-3 câu user có thể BẤM để hỏi tiếp, viết như lời user, ≤ 8 từ"]}"""
 
 
@@ -208,10 +191,9 @@ def _clip(v, hi=10):
 
 def rank(query, ref, movies, notes, preview=None):
     """Trả (text, picks[top10], chips, engine_name)."""
-    if config.RERANK in ("jev", "qwen"):
+    if config.RERANK == "jev":
         try:
-            f = jev_rerank if config.RERANK == "jev" else qwen_rerank
-            scores = f(query, ref, movies[:config.JEV_TOP])  # movies đã xếp theo RRF/MMR
+            scores = jev_rerank(query, ref, movies[:config.JEV_TOP])  # movies đã xếp theo RRF
             by = {m["id"]: m for m in movies}
             coll = {m["id"]: m.get("collection_id") for m in movies}
             ranked = sorted(scores.items(), key=lambda kv: -kv[1]["score"])
@@ -248,15 +230,21 @@ Trả JSON: {"text": "3-4 câu: phim nói về gì (không spoil), cảm giác k
  "reason": "1 câu ngắn vì sao đáng xem", "chips": ["2-3 câu user có thể BẤM để hỏi tiếp, ≤ 8 từ, vd 'Phim giống Arrival'"]}"""
 
 
-def compare(movies):
+def compare(movies, question=None):
+    user = "\n".join(_card(m, 8) for m in movies)
+    if question:  # câu hỏi tiếp sau khi so sánh, vd "phim nào hợp xem cùng người yêu hơn" → verdict trả lời đúng câu đó
+        user += f"\nCâu hỏi của user: {question}"
     out, _ = llm.chat([{"role": "system", "content": COMPARE_SYSTEM},
-                       {"role": "user", "content": "\n".join(_card(m, 8) for m in movies)}],
+                       {"role": "user", "content": user}],
                       json_mode=True, temperature=0.3, max_tokens=600)
     return out
 
 
-def about(m):
+def about(m, question=None):
+    user = _card(m, 8) + f"\nTóm tắt: {m.get('overview') or ''}"
+    if question:  # hỏi cụ thể (ai đạo diễn, ai đóng…) → câu đầu của text trả lời thẳng
+        user += f"\nUser hỏi: {question}\nCâu đầu tiên của text phải trả lời thẳng câu hỏi này (chỉ dùng dữ liệu ở trên)."
     out, _ = llm.chat([{"role": "system", "content": ABOUT_SYSTEM},
-                       {"role": "user", "content": _card(m, 8) + f"\nTóm tắt: {m.get('overview') or ''}"}],
+                       {"role": "user", "content": user}],
                       json_mode=True, temperature=0.3, max_tokens=500)
     return out

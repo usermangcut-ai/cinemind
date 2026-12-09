@@ -29,7 +29,7 @@ CREATE TABLE IF NOT EXISTS movies (
   certification  text,                      -- độ tuổi (US)
   tagline        text,
   overview       text,
-  profile        text,                      -- LLM viết (bước 1)
+  profile        text,                      -- hồ sơ 8 mục do LLM viết (etl/profile.py)
   vote_average   real,
   vote_count     int,
   imdb_rating    real,                      -- IMDb title.ratings (tải hằng ngày)
@@ -37,13 +37,13 @@ CREATE TABLE IF NOT EXISTS movies (
   popularity     real,
   poster_path    text,
   backdrop_path  text,
-  dense          vector(1024),              -- bge-m3
-  sparse         sparsevec(250002),         -- bge-m3 lexical
-  fts            tsvector,                  -- full-text cho nguồn keyword (④)
+  dense          halfvec(3072),             -- gemini-embedding-001 (etl/embed.py)
+  fts            tsvector,                  -- full-text cho nguồn keyword (④, hiện tắt)
+  plot           text,                      -- cốt truyện Wikipedia (thử nghiệm etl/fetch_plots.py, không dùng)
   updated_at     timestamptz DEFAULT now()
 );
 
-CREATE INDEX IF NOT EXISTS movies_dense_hnsw ON movies USING hnsw (dense vector_cosine_ops);
+CREATE INDEX IF NOT EXISTS movies_dense_hnsw ON movies USING hnsw (dense halfvec_cosine_ops);
 CREATE INDEX IF NOT EXISTS movies_genres_gin ON movies USING gin (genres);
 CREATE INDEX IF NOT EXISTS movies_countries_gin ON movies USING gin (countries);
 CREATE INDEX IF NOT EXISTS movies_year ON movies (year);
@@ -66,3 +66,20 @@ CREATE INDEX IF NOT EXISTS movies_title_vi_trgm ON movies USING gin (f_unaccent(
 CREATE INDEX IF NOT EXISTS movies_otitle_trgm ON movies USING gin (f_unaccent(lower(coalesce(original_title, ''))) gin_trgm_ops);
 
 CREATE INDEX IF NOT EXISTS movies_kind ON movies (kind);
+
+-- Tài khoản người dùng (app/auth.py). Backend cũng tự tạo 2 bảng này khi khởi động,
+-- nên DB nạp từ file dump cũ vẫn chạy được.
+CREATE TABLE IF NOT EXISTS users (
+  id            serial PRIMARY KEY,
+  email         text NOT NULL UNIQUE,         -- lưu chữ thường
+  name          text NOT NULL,
+  password_hash text NOT NULL,                -- bcrypt, không lưu mật khẩu gốc
+  created_at    timestamptz DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS user_state (
+  user_id    int PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  list       int[] NOT NULL DEFAULT '{}',     -- My List (id phim)
+  convs      jsonb NOT NULL DEFAULT '[]',     -- lịch sử chat (đúng shape frontend)
+  updated_at timestamptz DEFAULT now()
+);

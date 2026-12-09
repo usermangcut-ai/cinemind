@@ -14,6 +14,13 @@
 - [x] 7. Jev qua provider, series TV, sửa hallucination, frontend thật + stream → `steps/07-series-jev-frontend.md`
 - [x] 8. Bỏ MMR, Jev chấm 40, bộ 100 câu kiểu người dùng thật + giám khảo LLM → `steps/08-eval100.md`
 - [x] 9. Jev loại phim sai yêu cầu cứng (thời đại, bối cảnh, kiểu nhân vật) + Jev xem overview + ⑦ hết bịa lý do → `steps/09-jev-loai-phim.md`
+- [x] 10. Thử sửa "giống X nhưng…" (`ref_diff` ở ①, hạ trọng số X ở ④) → chênh nằm trong mức dao động → **bỏ**, chỉ giữ chỉnh câu hỏi Jev. **Chốt bản AI (28/10), dừng tối ưu engine.**
+- [x] 10b. Dọn source (schema khớp DB, bỏ code chết, xoá mockup, bỏ chữ thừa UI) + **đăng nhập thật** (bcrypt + JWT, My List + lịch sử chat lưu server) → `steps/10-dang-nhap-don-dep.md`
+- [~] 11. Giao cho khách: ✅ xuất DB `handover/cinemind.dump` (376 MB, 09/12; thử khôi phục vào DB mới tinh: 31.710 / 12.531 / 24.053, API + đăng ký chạy) · ✅ hướng dẫn A–Z `docs/HUONG-DAN-CAI-DAT.md` · ⬜ push code mới · ⬜ ghi nguồn TMDB đủ điều khoản
+
+> **09/12/2026:** key LLM mới; provider gỡ `gemini-embedding-001` → embedding gọi thẳng Google AI Studio (`GOOGLE_API_KEY`, Gmail cá nhân free tier), vector giống hệt (cos 1.0), không embed lại. Chat AI chạy lại bình thường. Ngữ cảnh ≤ 5 lượt + xử lý phim không có trong kho khi so sánh/hỏi: 9/9 kịch bản nhiều lượt đạt (steps/10 §10).
+>
+> Kiểm tra 03/12/2026: không có commit / thay đổi code nào sau 27/10 — dự án đang **tạm dừng chờ khách duyệt**; bước 11 chưa bắt đầu.
 
 ## Trạng thái hiện tại
 | | |
@@ -30,15 +37,15 @@
 ## Việc còn lại (chi tiết + cách làm: [`ROADMAP.md`](ROADMAP.md))
 | # | Việc | Cần user? |
 |---|---|---|
-| −1 | **Chờ user:** đăng nhập/phân quyền thật có cần không | **Có** |
-| 0 | "giống X **nhưng** <khác>" và pha trộn nhiều phim: áp phần "nhưng" mạnh hơn (ngắn hơn, ít bạo lực…) | Không |
-| 1 | Cache câu trả lời (câu trùng → 0 s, 0 đồng) | Không |
-| 1b | **Xuất DB cho khách** (`pg_dump` ~200–300 MB nén → GitHub Release / Drive + lệnh `pg_restore`) — không có thì khách phải tự viết lại 11k hồ sơ (~20 USD, vài tiếng) | Không |
-| 2 | Đóng gói Docker (API + frontend + DB + file dump dữ liệu) | Không |
-| 3 | ~~Push git~~ ✅ https://github.com/usermangcut-ai/cinemind (private) | — |
-| 4 | Đổi key sang nhóm "OpenAI Medium" (provider khuyên, đỡ lỗi 503) | **Có** |
+| −1 | **Chờ khách:** repo public hay private đến lúc bảo vệ · có cần vai trò admin không (đăng nhập cơ bản đã xong 09/12) | **Có** |
+| 1 | **Xuất DB cho khách** (`pg_dump` ~200–300 MB nén → GitHub Release / Drive + lệnh `pg_restore`) — không có thì khách phải tự viết lại 12,5k hồ sơ (~20 USD, vài tiếng) | Không |
+| 2 | Đóng gói Docker (API + frontend + DB + file dump dữ liệu) + hướng dẫn khách A–Z | Không |
+| 3 | Ghi nguồn TMDB: footer landing đã có "Dữ liệu phim từ TMDB"; còn thiếu logo + câu miễn trừ đúng điều khoản TMDB | Không |
+| 4 | Rate limit + cache câu trả lời (bắt buộc trước khi public demo) | Không |
 | 5 | Job tự cập nhật phim mới / trending | Không |
-| 6 | Hồ sơ cho phần còn lại (~7.700 phim lẻ, ~11.500 series) | Ngân sách (~0,17 cent/phim) |
+| 6 | Hồ sơ cho phần còn lại (~7.700 phim lẻ, ~11.500 series) | Ngân sách (~0,19 cent/phim, key Medium) |
+| ✅ | Push git: https://github.com/usermangcut-ai/cinemind (**public**) · đổi key nhóm "OpenAI Medium" (`LLM_API_KEY`) + `AUX_API_KEY` cho embedding/Jev | — |
+| ✖ | "giống X nhưng…" — đã thử ở bước 10, không cải thiện; user chốt không làm tiếp | — |
 
 ## Lệnh hay dùng
 ```bash

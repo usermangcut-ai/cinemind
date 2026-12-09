@@ -33,7 +33,10 @@ CERTS = ["G", "PG", "PG-13", "R", "NC-17"]
 FIELDS = {"year_min", "year_max", "runtime_min", "runtime_max", "genres", "exclude_genres", "countries",
           "exclude_countries", "certification_max", "person", "kind"}
 # Thứ tự nới: bỏ cái ít quan trọng trước. Điều kiện loại trừ ("không …") không bao giờ tự nới.
-RELAX_ORDER = ["genres", "runtime_min", "runtime_max", "year_min", "year_max", "certification_max", "countries", "kind"]
+# hãng phim / thương hiệu — ① hay nhét vào person (đạo diễn/diễn viên) → 0 phim
+STUDIOS = {"ghibli", "studio ghibli", "pixar", "disney", "walt disney", "marvel", "marvel studios", "dc", "dreamworks",
+           "a24", "netflix", "hbo", "warner bros", "universal", "illumination", "blumhouse", "toho", "cj", "lucasfilm", "sony"}
+RELAX_ORDER = ["genres", "runtime_min", "runtime_max", "year_min", "year_max", "certification_max", "countries", "kind", "person"]
 MIN_RESULTS = 5
 
 
@@ -91,6 +94,9 @@ def validate(filters, user_text):
                 dropped.append((f, "trích dẫn không gọi đúng tên thể loại"))
                 continue
             value = ok
+        if field == "person" and norm(value) in STUDIOS:
+            dropped.append((f, "hãng phim, không phải người"))
+            continue
         if field == "kind" and not any(f" {w} " in f" {norm(ev)} " for w in KIND_WORDS[value]):
             dropped.append((f, "user không nói rõ phim lẻ/series"))
             continue
@@ -101,7 +107,22 @@ def validate(filters, user_text):
 def merge(current, added, removed_fields):
     """Filter giữ theo hội thoại: filter cũ (trừ field bị gỡ / bị thay) + filter mới."""
     new_fields = {f["field"] for f in added}
-    out = [f for f in current or [] if f["field"] not in new_fields and f["field"] not in set(removed_fields or [])]
+    # ① đôi khi ghi tên thể loại/nhãn ("Animation", "hoạt hình") thay vì tên field → khớp cả field, nhãn chip và giá trị
+    rm = {norm(x) for x in removed_fields or []}
+    def removed(f):
+        vals = f["value"] if isinstance(f["value"], list) else [f["value"]]
+        return norm(f["field"]) in rm or norm(label(f)) in rm or any(norm(v) in rm or norm(GENRE_VI.get(v, "")) in rm for v in vals)
+    # thêm "không X" mà đang giữ "chỉ X" → bỏ X khỏi filter cũ
+    excl = {f["field"].replace("exclude_", ""): set(f["value"]) for f in added if f["field"].startswith("exclude_")}
+    out = []
+    for f in current or []:
+        if f["field"] in new_fields or removed(f):
+            continue
+        if f["field"] in excl and isinstance(f["value"], list):
+            f = {**f, "value": [v for v in f["value"] if v not in excl[f["field"]]]}
+            if not f["value"]:
+                continue
+        out.append(f)
     return out + added
 
 

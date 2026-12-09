@@ -49,6 +49,32 @@ export async function askStream(input, onEvent) {
   }
 }
 
+// ---------- Đăng nhập (backend/app/auth.py) ----------
+// Lỗi trả về Error có message tiếng Việt để hiện thẳng cho user; err.status = mã HTTP (0 = không kết nối được)
+async function authCall(path, { method = 'GET', token, body } = {}) {
+  let r
+  try {
+    r = await fetch(`${API}/api${path}`, {
+      method,
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+    })
+  } catch {
+    throw Object.assign(new Error('Không kết nối được máy chủ. Kiểm tra backend đã chạy chưa.'), { status: 0 })
+  }
+  const data = await r.json().catch(() => ({}))
+  if (!r.ok) throw Object.assign(new Error(typeof data.detail === 'string' ? data.detail : `Lỗi máy chủ (${r.status})`), { status: r.status })
+  return data
+}
+
+export const authApi = {
+  register: (name, email, password) => authCall('/auth/register', { method: 'POST', body: { name, email, password } }),
+  login: (email, password) => authCall('/auth/login', { method: 'POST', body: { email, password } }),
+  me: (token) => authCall('/auth/me', { token }),
+  getState: (token) => authCall('/me/state', { token }),
+  putState: (token, state) => authCall('/me/state', { method: 'PUT', token, body: state }),
+}
+
 export async function loadSimilar(id, n = 4) {
   try {
     const r = await fetch(`${API}/api/similar?id=${id}&n=${n}`)

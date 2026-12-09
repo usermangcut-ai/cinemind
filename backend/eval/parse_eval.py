@@ -22,6 +22,15 @@ EXTRA = [  # câu bẫy: mơ hồ, không được sinh filter cứng
     {"id": "trap-07", "q": "so sánh Parasite và Joker", "filters": {}, "intent": "compare"},
     {"id": "trap-08", "q": "Arrival kể về gì vậy", "filters": {}, "intent": "about"},
     {"id": "trap-09", "q": "chào bạn", "filters": {}, "intent": "chitchat"},
+    {"id": "trap-10", "q": "thủ đô của Pháp là gì", "filters": {}, "intent": "chitchat"},
+    {"id": "trap-11", "q": "viết giúp mình đoạn code python đảo ngược chuỗi", "filters": {}, "intent": "chitchat"},
+    {"id": "trap-12", "q": "bạn là ai vậy", "filters": {}, "intent": "chitchat"},
+    {"id": "trap-13", "q": "hôm nay trời đẹp ghê", "filters": {}, "intent": "chitchat"},
+    {"id": "trap-14", "q": "chán quá có gì xem không", "filters": {}, "intent": "search"},
+    {"id": "trap-15", "q": "Titanic ra năm nào, ai đóng", "filters": {}, "intent": "about"},
+    {"id": "trap-16", "q": "có phim nào của Ghibli không", "filters": {}},
+    {"id": "trap-17", "q": "phim hoạt hình của Pixar", "filters": {"genres": ["Animation"]}},
+    {"id": "trap-18", "q": "phim của Christopher Nolan", "filters": {"person": "Christopher Nolan"}},
 ]
 
 
@@ -35,7 +44,7 @@ def one(q):
     extra = [k for k in got if k not in exp and k not in q.get("allow_extra", [])]
     return {"id": q["id"], "q": q["q"], "intent": p["intent"], "want_intent": q.get("intent"),
             "refs": p["movie_refs"], "got": got, "missing": missing, "extra": extra,
-            "dropped": [(d[0].get("field"), d[1]) for d in dropped]}
+            "dropped": [(d[0].get("field"), d[1]) for d in dropped], "reply": p.get("reply") or ""}
 
 
 def main():
@@ -59,7 +68,7 @@ def main():
             print(f"- {'❌' if bad else '✅'} {r['id']} \"{r['q']}\" → intent={r['intent']} refs={r['refs']} "
                   f"filters={json.dumps(r['got'], ensure_ascii=False)}"
                   + (f" thiếu/sai={r['missing']}" if r["missing"] else "") + (f" thừa={r['extra']}" if r["extra"] else "")
-                  + (f" bị chặn={r['dropped']}" if r["dropped"] else ""))
+                  + (f" bị chặn={r['dropped']}" if r["dropped"] else "") + (f"\n    reply: {r['reply']}" if r["reply"] else ""))
 
 
 if __name__ == "__main__":

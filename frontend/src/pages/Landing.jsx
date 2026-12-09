@@ -87,11 +87,10 @@ export default function Landing() {
       <section className="cta">
         <div className="cta-in">
           <h2>Bắt đầu tìm phim</h2>
-          <p>Không cần tài khoản để chat.</p>
           <Link className="btn btn-primary" to="/chat">Mở CineMind <Icon name="send" /></Link>
         </div>
       </section>
-      <footer>CineMind · Bản demo giao diện · Dữ liệu phim minh hoạ</footer>
+      <footer>CineMind · Dữ liệu phim từ TMDB</footer>
     </main>
   )
 }

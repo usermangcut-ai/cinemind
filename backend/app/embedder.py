@@ -1,6 +1,7 @@
 """Embedding dùng chung cho ETL, eval và engine.
 
 model = "bge-m3"                → chạy local (FlagEmbedding, CPU)
+model = gemini-* + GOOGLE_API_KEY → gọi thẳng Google AI Studio (endpoint OpenAI-compatible, vector giống hệt bản cũ qua provider)
 model = tên khác                → gọi /embeddings của provider OpenAI-compatible
 Vector trả về đã chuẩn hoá L2 (cosine = tích vô hướng).
 """
@@ -29,15 +30,19 @@ def _normalize(m):
 
 def _api(texts, model, batch=64):
     out = []
-    headers = {"Authorization": f"Bearer {config.AUX_API_KEY}"}
-    with httpx.Client(base_url=config.LLM_BASE_URL, headers=headers, timeout=120) as c:
+    if model.startswith("gemini") and config.GOOGLE_API_KEY:
+        base, key = config.GOOGLE_BASE_URL, config.GOOGLE_API_KEY
+    else:
+        base, key = config.LLM_BASE_URL, config.AUX_API_KEY
+    with httpx.Client(base_url=base, headers={"Authorization": f"Bearer {key}"}, timeout=120) as c:
         for i in range(0, len(texts), batch):
             chunk = texts[i:i + batch]
             for attempt in range(7):
                 try:
                     r = c.post("/embeddings", json={"model": model, "input": chunk})
                     r.raise_for_status()
-                    data = sorted(r.json()["data"], key=lambda d: d["index"])
+                    data = r.json()["data"]  # Google không trả "index" nhưng giữ đúng thứ tự
+                    data = sorted(data, key=lambda d: d["index"]) if all("index" in d for d in data) else data
                     out.extend(d["embedding"] for d in data)
                     break
                 except httpx.HTTPError:

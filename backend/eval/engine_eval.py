@@ -15,7 +15,7 @@ from app import config
 from app.embedder import embed
 from app.engine import filters as F
 from app.engine.pipeline import ask, load_movies
-from app.engine.retrieve import dense, diversify, retrieve
+from app.engine.retrieve import dense, retrieve
 
 HERE = Path(__file__).parent
 
@@ -39,7 +39,7 @@ def core(conn, qs):
         where, params, *_ = F.apply(conn, to_filters(q.get("filters")), [q["ref"]] if q.get("ref") else [])
         d = dense(conn, where, params, ref["dense"] if ref else v, 100)
         ranked, _ = retrieve(conn, where, params, v, q["q"], ref)
-        pool = diversify(conn, ranked, n=40)
+        pool = ranked[:config.POOL_N]  # giống engine thật: lấy thẳng top RRF (MMR đã bỏ, steps/08)
         rows.append({"type": q["type"], "dense_r100": len(rel & set(d)) / len(rel),
                      "rrf_r100": len(rel & set(ranked)) / len(rel), "pool40": len(rel & set(pool)) / len(rel),
                      "dense_ndcg": ndcg10(d, rel), "rrf_ndcg": ndcg10(ranked, rel)})

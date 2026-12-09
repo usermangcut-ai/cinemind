@@ -23,7 +23,6 @@ export default function MyList() {
     <div className="state">
       <span style={{ color: 'var(--accent)' }}><Icon name="lock" /></span>
       <h2>Đăng nhập để xem My List</h2>
-      <p>Lưu phim từ khung chat, rồi so sánh hoặc tìm phim tương tự bằng AI.</p>
       <button className="btn btn-primary" onClick={toLogin}>Đăng nhập</button>
     </div>
   )

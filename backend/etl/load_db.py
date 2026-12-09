@@ -1,6 +1,6 @@
 """Nạp data/raw/tmdb/movies.jsonl (+ IMDb ratings) vào bảng movies. Chạy lại được (upsert).
 
-Không ghi đè profile / dense / sparse đã có.
+Không ghi đè profile / dense đã có.
 Chạy:  .venv/Scripts/python etl/load_db.py
 """
 import gzip, json, os, sys

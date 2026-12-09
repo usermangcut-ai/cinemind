@@ -58,7 +58,6 @@ function GateModal() {
       <div className={`modal ${cls}`} role="dialog" aria-modal="true" aria-labelledby="gate-title" onAnimationEnd={onAnimationEnd}>
         <span className="ic"><Icon name="lock" /></span>
         <h2 id="gate-title">Đăng nhập để {gateLabel}</h2>
-        <p>Chat thì không cần tài khoản. Lưu phim, xem chi tiết, so sánh và tìm phim tương tự cần đăng nhập để AI nhớ gu của bạn.</p>
         <div className="row">
           <button className="btn btn-ghost" onClick={close}>Để sau</button>
           <button className="btn btn-primary" onClick={() => { closeGate(true); toLogin() }}>Đăng nhập</button>

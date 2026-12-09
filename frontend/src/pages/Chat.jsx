@@ -57,7 +57,6 @@ export default function Chat() {
                 <div className="empty-chat">
                   <span className="eyebrow">CineMind</span>
                   <h2>Tối nay bạn muốn xem gì?</h2>
-                  <p>Kể thể loại, tâm trạng, hay một bộ phim bạn từng thích. Mình sẽ gợi ý kèm lý do.</p>
                   <div className="chips" style={{ justifyContent: 'center' }}>
                     {STARTER_CHIPS.map((t) => <button key={t} className="chip" onClick={() => send({ text: t })}>{t}</button>)}
                   </div>
@@ -69,7 +68,7 @@ export default function Chat() {
           <div className="composer">
             <div className="composer-in">
               <Composer disabled={busy} onSend={(t) => send({ text: t })} />
-              {!user && <div className="guest">Bạn đang chat với tư cách khách. <button onClick={toLogin}>Đăng nhập</button> để lưu phim, xem chi tiết và so sánh.</div>}
+              {!user && <div className="guest">Chế độ khách · <button onClick={toLogin}>Đăng nhập</button></div>}
             </div>
           </div>
         </section>

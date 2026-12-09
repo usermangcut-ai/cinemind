@@ -19,3 +19,13 @@ AGENTS.md
 
 # kế hoạch nội bộ cho agent
 docs/plans/
+
+# skill viết báo cáo (CC-BY-NC, cài từ Imbad0202/academic-research-skills) + bản thảo khóa luận của khách
+.claude/skills/
+thesis/
+handover/
+*.dump
+.claude/settings.local.json
+
+# log thô khi chạy thử nhiều lượt (eval/multiturn.py) — chỉ giữ ở máy
+docs/steps/*-raw*.md

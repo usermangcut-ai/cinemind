@@ -6,6 +6,8 @@ psycopg[binary]
 psycopg-pool
 pgvector
 python-dotenv
+bcrypt
+PyJWT
 # Optional - only for EMBED_MODEL=bge-m3 (local, ~2 GB):
 # torch
 # FlagEmbedding

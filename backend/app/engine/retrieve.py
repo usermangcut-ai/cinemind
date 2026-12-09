@@ -1,4 +1,4 @@
-"""④ Retrieval nhiều nguồn + RRF có trọng số, ⑤ gộp collection + MMR."""
+"""④ Retrieval nhiều nguồn + RRF có trọng số. diversify() (MMR) không còn dùng trong engine — chỉ giữ cho eval/bench_llm.py."""
 import numpy as np
 from pgvector import HalfVector
 

@@ -1,6 +1,6 @@
 # CineMind — Lộ trình phát triển tiếp
 
-> Cập nhật 2026-10-27. Trạng thái hiện tại: `docs/PROGRESS.md` · thiết kế: `docs/engine-design.md` · bằng chứng: `docs/steps/`.
+> Cập nhật 2026-12-03 (không có việc mới từ 27/10; bản AI đã chốt 28/10 — chỉ còn phần giao khách §1 và tính năng §2). Trạng thái hiện tại: `docs/PROGRESS.md` · thiết kế: `docs/engine-design.md` · bằng chứng: `docs/steps/`.
 > Ký hiệu: 🔴 nên làm trước · 🟠 nên làm · 🟢 tuỳ chọn · 💰 tốn tiền LLM · 👤 cần user / khách quyết.
 
 ## 0. Đang chờ quyết định
@@ -22,7 +22,7 @@
 ## 2. Tính năng còn thiếu
 | # | Việc | Ước lượng | Ghi chú |
 |---|---|---|---|
-| 2.1 🟠👤 | **Đăng nhập thật**: bảng `users` (email, bcrypt, role), JWT, lưu My List + lịch sử chat trên server, API cần đăng nhập thì kiểm tra token | 2–3 giờ | Hiện là giả: localStorage, không mật khẩu, API mở. Tham khảo HotelChatbot (đã có RBAC + bcrypt + session) |
+| 2.1 ✅ | ~~**Đăng nhập thật**~~ **Xong 09/12** (steps/10; chưa có role admin): bảng `users` (email, bcrypt, role), JWT, lưu My List + lịch sử chat trên server, API cần đăng nhập thì kiểm tra token | 2–3 giờ | Hiện là giả: localStorage, không mật khẩu, API mở. Tham khảo HotelChatbot (đã có RBAC + bcrypt + session) |
 | 2.2 🟠 | **Giới hạn lượt gọi** (rate limit theo IP / user) | 30 phút | Bắt buộc trước khi public demo — mỗi câu tốn ~2 cent |
 | 2.3 🟠 | **Cache câu trả lời** (câu + filter giống nhau → trả ngay) | 30 phút | Bảng `answer_cache` hoặc Redis, hết hạn 1–7 ngày; chip gợi ý được bấm nhiều nhất → lợi nhất |
 | 2.4 🟢 | Trang admin: số câu hỏi/ngày, chi phí, độ trễ, câu hỏi không ra kết quả | 2 giờ | Cần log từng câu (`_debug` đã có timing/model/attempt) |
@@ -32,7 +32,7 @@
 | # | Việc | Ước lượng | Ghi chú |
 |---|---|---|---|
 | 3.0 ✅ | **Jev loại phim sai yêu cầu cứng + không ép đủ 10** (ca: "phim thời Dân Quốc từ 2023" ra 6/10 phim cổ trang, lý do bịa) | 2 giờ | Kế hoạch chi tiết: `docs/plans/09-jev-loai-phim.md` (chỉ ở máy, gitignore) |
-| 3.1 🔴 | **"giống X nhưng …"** và pha trộn nhiều phim (yếu nhất: 36% rất hợp) | 1–2 giờ | Ý tưởng: phần "nhưng" (ngắn hơn, ít bạo lực, nhẹ hơn) đưa vào Jev như 1 câu hỏi `noul` riêng + phạt mạnh; "ngắn hơn X" → filter `runtime_max = runtime(X)`; pha trộn → dùng trung bình vector các phim tham chiếu |
+| 3.1 ✖ | ~~**"giống X nhưng …"**~~ — đã thử 27/10 (`ref_diff` ở ①, hạ trọng số X ở ④): không hơn mức dao động → bỏ, user chốt bản AI. Dưới đây là ý tưởng cũ và pha trộn nhiều phim (yếu nhất: 36% rất hợp) | 1–2 giờ | Ý tưởng: phần "nhưng" (ngắn hơn, ít bạo lực, nhẹ hơn) đưa vào Jev như 1 câu hỏi `noul` riêng + phạt mạnh; "ngắn hơn X" → filter `runtime_max = runtime(X)`; pha trộn → dùng trung bình vector các phim tham chiếu |
 | 3.2 🟠 | Cập nhật bộ đánh giá 40 câu: thêm series vào đáp án | 30 phút | Hiện kho có series nên nDCG theo bộ cũ bị thấp giả |
 | 3.3 🟠💰 | Viết hồ sơ phần còn lại (~7.700 phim lẻ · ~13.000 series) | — | ~0,17 cent/phim; ưu tiên phim từ 1975 + series đang hot (popularity) |
 | 3.4 🟢 | Điểm Jev hay bão hoà 98–100% với câu rộng ("phim mafia") | 30 phút | Thêm mức chấm (6 thay vì 4) hoặc chuẩn hoá điểm trong từng câu trả lời |
@@ -48,5 +48,6 @@
 
 ## 5. Đã thử — KHÔNG làm lại (trừ khi có số liệu mới)
 MMR ở ⑤ · nguồn keyword full-text · deepseek-v4-flash cho ① · gpt-5.4-mini cho ① · qwen3-rerank · Jev chấm 60 phim ·
-để LLM tự chọn tỉ lệ "giống phim X ↔ chủ đề" · cốt truyện Wikipedia khi embed (+1–2%, code `etl/fetch_plots.py` còn giữ).
+để LLM tự chọn tỉ lệ "giống phim X ↔ chủ đề" · cốt truyện Wikipedia khi embed (+1–2%, code `etl/fetch_plots.py` còn giữ) ·
+"giống X nhưng…" bằng `ref_diff` / hạ trọng số phim tham chiếu (27/10, trong mức dao động).
 Bằng chứng: `docs/steps/02, 03, 07, 08`.

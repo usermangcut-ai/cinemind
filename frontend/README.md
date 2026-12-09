@@ -24,7 +24,6 @@ src/
   store.jsx           state chung: user, My List, các cuộc chat, popup đăng nhập, drawer, toast
   components/         ui (Poster, Icon…), movies (box phim, bảng so sánh, tin nhắn AI), layout (TopBar, drawer, popup)
   pages/              Landing, Chat, MyList, Login
-mockup/               bản HTML 1 file dùng để demo nhanh
 ```
 
 ## Engine thật (đã nối)

@@ -8,11 +8,10 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from psycopg.rows import dict_row
-from psycopg_pool import ConnectionPool
-from pgvector.psycopg import register_vector
 from pydantic import BaseModel
 
-from app import config
+from app import auth, config
+from app.db import pool
 from app.engine.filters import GENRE_VI
 from app.engine.pipeline import ask as run_ask, load_movies
 from app.engine.similar import pair_sim, similar
@@ -20,14 +19,10 @@ from app.engine.similar import pair_sim, similar
 IMG = "https://image.tmdb.org/t/p/w500"
 
 
-def _configure(conn):
-    register_vector(conn)
-    conn.autocommit = True
-
-
-pool = ConnectionPool(config.DATABASE_URL, min_size=1, max_size=8, configure=_configure, open=True)
 app = FastAPI(title="CineMind API")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+auth.ensure_tables()
+app.include_router(auth.router)  # /api/auth/register · /api/auth/login · /api/auth/me · /api/me/state
 
 
 class AskIn(BaseModel):
@@ -37,6 +32,7 @@ class AskIn(BaseModel):
     id: int | None = None
     filters: list[dict] | None = None
     query: dict | None = None
+    history: list[dict] | None = None  # ≤ 5 lượt trước của cuộc chat
 
 
 def _profile_field(profile, name):

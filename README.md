@@ -130,14 +130,16 @@ flowchart LR
 
 ## 🚀 Bắt đầu nhanh
 
-**Cần:** Docker Desktop · Python 3.12 · Node 18+ · key TMDB (miễn phí) · key LLM tương thích OpenAI (có hỗ trợ `/v1/systemone` nếu dùng Jev)
+> 📦 **Có sẵn file dữ liệu `cinemind.dump`?** Làm theo **[hướng dẫn cài đặt từng bước (Windows)](docs/HUONG-DAN-CAI-DAT.md)**: đổ dữ liệu vào là chạy, không cần nạp lại phim / viết hồ sơ.
+
+**Cần:** Docker Desktop · Python 3.12 · Node 18+ · key LLM tương thích OpenAI (có hỗ trợ `/v1/systemone` nếu dùng Jev) · key Google AI Studio (embedding) · key TMDB (chỉ khi nạp dữ liệu từ đầu)
 
 ```bash
 git clone https://github.com/usermangcut-ai/cinemind.git && cd cinemind
 
 # 1. Cơ sở dữ liệu
 cd backend
-cp .env.example .env                 # điền TMDB_READ_TOKEN, LLM_API_KEY
+cp .env.example .env                 # điền LLM_API_KEY, GOOGLE_API_KEY (+ TMDB_READ_TOKEN nếu nạp từ đầu)
 docker compose up -d                 # PostgreSQL 16 + pgvector
 
 # 2. Backend

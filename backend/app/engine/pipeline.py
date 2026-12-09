@@ -1,7 +1,8 @@
 """Ghép 7 bước → output đúng shape ask() của frontend.
 
 Input:
-  {text, filters?}                       câu hỏi tự nhiên (filters = chip đang giữ của cuộc chat)
+  {text, filters?, history?}             câu hỏi tự nhiên (filters = chip đang giữ của cuộc chat;
+                                         history = ≤ 5 lượt trước [{user, text, ids, compare}] để hiểu "nó", "phim thứ 2", "thêm nữa")
   {type: 'similar', ids: [id]}           nút "Tương tự"
   {type: 'compare', ids: [..]}           so sánh 2-3 phim
   {type: 'about', id}                    hỏi về 1 phim
@@ -29,6 +30,8 @@ MOVIE_COLS = ("id, kind, title, title_vi, year, runtime, genres, countries, dire
 NO_SOFT = {"text": "", "prefer_runtime": None}
 _pool = ThreadPoolExecutor(4)
 # Dự phòng khi ① không trả movie_refs: lấy cụm sau "giống/kiểu/như/tương tự" làm tên phim
+PRONOUNS = {"no", "do", "nay", "kia", "vay", "the", "phim do", "phim nay", "phim kia", "bo do", "bo nay", "cai do", "nhu vay", "nhu tren"}
+HISTORY_TURNS = 5
 REF_PATTERN = re.compile(r"(?:giống|kiểu|như|tương tự|na ná)\s+(?:phim\s+)?(.+?)(?=\s*(?:,|\.|\?|!|\bnhưng\b|\bmà\b|\bvà\b|$))", re.I)
 
 
@@ -38,6 +41,24 @@ def load_movies(conn, ids):
     for r in rows.values():
         r["dense"] = r["dense"].to_numpy() if r["dense"] is not None else None
     return [rows[i] for i in ids if i in rows]
+
+
+def _history(conn, hist):
+    """≤ 5 lượt gần nhất → đoạn văn cho ①; phim được đánh số theo đúng thứ tự đã hiện cho user."""
+    hist = (hist or [])[-HISTORY_TURNS:]
+    ids = {i for h in hist for i in (h.get("ids") or []) + (h.get("compare") or [])}
+    names = {r[0]: f"{r[1]} ({r[2]})" for r in conn.execute(
+        "SELECT id, title, year FROM movies WHERE id = ANY(%s)", (list(ids),))} if ids else {}
+    out = []
+    for h in hist:
+        out.append(f"User: {(h.get('user') or '').strip()[:200]}")
+        if h.get("text"):
+            out.append(f"AI: {re.sub(r'[*_]', '', h['text']).strip()[:200]}")
+        if h.get("compare"):
+            out.append("AI vừa so sánh: " + ", ".join(names.get(i, str(i)) for i in h["compare"]))
+        elif h.get("ids"):
+            out.append("Phim AI gợi ý: " + "; ".join(f"{n}. {names.get(i, str(i))}" for n, i in enumerate(h["ids"][:10], 1)))
+    return "\n".join(out)
 
 
 class Steps(list):
@@ -74,17 +95,21 @@ def ask(conn, inp, emit=None):
 
     text = (inp.get("text") or "").strip()
     current = inp.get("filters") or []
-    qvec_future = _pool.submit(embed, [text])  # embed câu gốc song song với ① để đỡ ~1 s
+    hist = inp.get("history") or []
+    # không có lịch sử: embed câu gốc song song với ① để đỡ ~1 s; có lịch sử thì phải chờ ① viết lại câu đầy đủ
+    qvec_future = None if hist else _pool.submit(embed, [text])
     emit("steps", ["Đang phân tích câu hỏi…"])
     try:
-        p, _ = parse(text, current)
+        p, _ = parse(text, current, _history(conn, hist) if hist else "")
     except llm.LLMError:
-        p = {"intent": "search", "movie_refs": [], "add_filters": [], "remove_filters": [], "soft": {**NO_SOFT, "text": text}}
+        p = {"intent": "search", "movie_refs": [], "add_filters": [], "remove_filters": [], "soft": {**NO_SOFT, "text": text},
+             "query": text, "more": False}
     timing["parse"] = time.time() - t0
+    full = p.get("query") or text if hist else text  # câu đã gộp ngữ cảnh — dùng cho embed, Jev, ⑦
 
     if p["intent"] == "chitchat":
         return {"steps": ["Phân tích câu hỏi"], "filters": _chips(current, []),
-                "text": "Mình là trợ lý tìm phim 🎬 Bạn kể mình nghe tâm trạng tối nay, thể loại thích, hay một phim bạn từng mê nhé.",
+                "text": (p.get("reply") or "").strip() or "Mình là trợ lý tìm phim 🎬 Bạn kể mình nghe tâm trạng tối nay, thể loại thích, hay một phim bạn từng mê nhé.",
                 "chips": ["Phim nhẹ nhàng tối nay", "Phim giống Inception", "Phim Hàn Quốc hay"]}
 
     added, dropped = F.validate(p["add_filters"], text)
@@ -93,10 +118,10 @@ def ask(conn, inp, emit=None):
 
     # ② nhận diện tên phim
     refs, missing = [], []
-    names = list(p["movie_refs"][:3])
+    names = [n for n in p["movie_refs"] if F.norm(n) not in PRONOUNS][:3]
     if not names:
-        m = REF_PATTERN.search(text)
-        if m and (r := resolve(conn, m.group(1))) and "id" in r and r["conf"] >= 0.8:
+        m = REF_PATTERN.search(full)
+        if m and F.norm(m.group(1)) not in PRONOUNS and (r := resolve(conn, m.group(1))) and "id" in r and r["conf"] >= 0.8:
             names = [m.group(1)]
     for name in names:
         r = resolve(conn, name)
@@ -114,10 +139,26 @@ def ask(conn, inp, emit=None):
             missing.append(name)
             steps.append(f"Không tìm thấy \"{name}\" trong kho dữ liệu")
 
+    # So sánh / hỏi về phim mà thiếu phim trong kho → nói rõ thiếu phim nào, KHÔNG rơi xuống tìm phim
+    if missing and (p["intent"] == "about" and not refs or p["intent"] == "compare" and len(refs) < 2):
+        who = ", ".join(f"**{n}**" for n in missing)
+        if refs:  # còn 1 phim có trong kho → cho chọn giới thiệu phim đó hoặc tìm phim giống
+            r = refs[0]
+            return {"steps": steps, "filters": _chips(active, []),
+                    "text": f"Mình chưa có {who} trong kho dữ liệu (có thể là phim mới / ít người xem) nên chưa so sánh được. "
+                            f"Mình chỉ có **{r['title']}** ({r['year']}).",
+                    "clarify": {"question": "Bạn muốn làm gì tiếp?",
+                                "options": [f"Giới thiệu {r['title']}", f"Phim giống {r['title']}"],
+                                "inputs": [{"type": "about", "id": r["id"], "label": f"Kể mình nghe về {r['title']}"},
+                                           {"type": "similar", "ids": [r["id"]], "label": f"Tìm phim giống {r['title']}"}]}}
+        return {"steps": steps, "filters": _chips(active, []),
+                "text": f"Mình chưa có {who} trong kho dữ liệu (có thể là phim mới hoặc ít người xem) nên không trả lời được về phim này.",
+                "chips": ["Phim mới nổi gần đây", "Phim giống Inception", "Phim Hàn Quốc hay"]}
+
     # User nhắc tới phim mà kho không có → nói thật. Câu chỉ có mỗi tên phim (không mô tả gì thêm)
     # thì hỏi lại thay vì đoán theo nghĩa đen của tên.
     if missing and not refs:
-        rest = REF_PATTERN.sub(" ", text)  # bỏ cụm "giống X" trước, rồi bỏ tên phim còn sót
+        rest = REF_PATTERN.sub(" ", full)  # bỏ cụm "giống X" trước, rồi bỏ tên phim còn sót
         for name in missing:
             rest = re.sub(re.escape(name), " ", rest, flags=re.I)
         rest = F.norm(rest)
@@ -135,12 +176,15 @@ def ask(conn, inp, emit=None):
                               "theo phần mô tả còn lại trong câu hỏi.")
 
     if p["intent"] == "compare" and len(refs) >= 2:
-        return _compare(conn, [r["id"] for r in refs])
+        return _compare(conn, [r["id"] for r in refs], text if hist else None)
     if p["intent"] == "about" and refs:
-        return _about(conn, refs[0]["id"])
+        return _about(conn, refs[0]["id"], text if hist else None)
 
     pu = p.get("_usage") or {}
-    q = {"text": text, "soft": p["soft"], "ref_ids": [r["id"] for r in refs],
+    shown = [i for h in hist for i in (h.get("ids") or [])] if p.get("more") else []
+    if full != text:
+        steps.append(f"Hiểu theo ngữ cảnh: {full}")
+    q = {"text": full, "soft": p["soft"], "ref_ids": [r["id"] for r in refs], "exclude_ids": shown,
          "notes": [p["_missing_note"]] if p.get("_missing_note") else [],
          "_parse_usage": {"model": pu.get("_model"), "attempt": pu.get("_attempt"),
                           "reasoning_tokens": (pu.get("completion_tokens_details") or {}).get("reasoning_tokens")}}
@@ -180,7 +224,8 @@ def _recommend(conn, q, active, dropped, steps, timing, t0, qvec_future=None, em
     kw_text = " ".join(dict.fromkeys(x for x in [soft.get("text"), q["text"]] if x))
     ranked, sizes = retrieve(conn, where, params, qvec, kw_text, ref, soft.get("prefer_runtime"))
     # ⑤ lấy thẳng top RRF (đo: MMR làm mất phim đúng vì phim user muốn hay "na ná nhau"; xem steps/08)
-    pool = ranked[:config.POOL_N]
+    skip = set(q.get("exclude_ids") or [])  # "thêm vài phim nữa" → bỏ phim đã gợi ý ở các lượt trước
+    pool = [i for i in ranked if i not in skip][:config.POOL_N]
     timing["retrieve"] = time.time() - t
     steps.append(f"Tìm {len(ranked)} phim gần nhất từ {len(sizes)} nguồn, chọn {len(pool)} phim sát nhất")
 
@@ -210,10 +255,10 @@ def _chips(active, relaxed):
     return [{**f, "label": F.label(f)} for f in active] + [{**f, "label": F.label(f), "relaxed": True} for f in relaxed]
 
 
-def _compare(conn, ids):
+def _compare(conn, ids, question=None):
     from app.engine.similar import pair_sim
     ms = load_movies(conn, ids[:3])
-    out = compare(ms)
+    out = compare(ms, question)
     pairs = [{"a": a["id"], "b": b["id"], "sim": pair_sim(a, b)} for i, a in enumerate(ms) for b in ms[i + 1:]
              if a["dense"] is not None and b["dense"] is not None]
     return {"steps": ["Tải hồ sơ các phim", "Đối chiếu nội dung, nhịp phim, đội ngũ", "Viết kết luận"],
@@ -221,10 +266,10 @@ def _compare(conn, ids):
             "verdict": out.get("verdict", ""), "chips": out.get("chips", [])[:3]}
 
 
-def _about(conn, mid):
+def _about(conn, mid, question=None):
     ms = load_movies(conn, [mid])
     if not ms:
         return {"steps": [], "text": "Mình không tìm thấy phim này.", "movies": []}
-    out = about(ms[0])
+    out = about(ms[0], question)
     return {"steps": ["Truy xuất thông tin phim", "Viết giới thiệu"], "text": out.get("text", ""),
             "movies": [{"id": mid, "reason": out.get("reason", "")}], "chips": out.get("chips", [])[:3]}

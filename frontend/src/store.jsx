@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { ask, askStream, labelOf, loadMovies } from './lib/ai'
+import { ask, askStream, authApi, labelOf, loadMovies } from './lib/ai'
 
 const Ctx = createContext(null)
 export const useStore = () => useContext(Ctx)
@@ -11,15 +11,14 @@ const STEP_MS = 480
 const load = (k, d) => { try { const v = localStorage.getItem('cm_' + k); return v ? JSON.parse(v) : d } catch { return d } }
 const persist = (k, v) => { try { localStorage.setItem('cm_' + k, JSON.stringify(v)) } catch { /* storage bị chặn: bỏ qua */ } }
 
-// Tin nhắn AI đang dở khi reload thì bỏ đi
-const loadConvs = () => {
-  const c = load('convs', null)
-  // bỏ 3 cuộc chat mẫu của bản demo (id s0/s1/s2) nếu còn trong localStorage
-  return c ? c.filter((x) => !/^s\d$/.test(x.id)).map((x) => ({ ...x, msgs: x.msgs.filter((m) => m.role === 'user' || m.done) })) : []
-}
+// Bỏ tin nhắn AI đang trả lời dở (khi reload / khi lưu lên server) và 3 cuộc chat mẫu của bản demo (id s0/s1/s2)
+const cleanConvs = (cs) => (cs || []).filter((x) => !/^s\d$/.test(x.id)).map((x) => ({ ...x, msgs: x.msgs.filter((m) => m.role === 'user' || m.done) }))
+const loadConvs = () => cleanConvs(load('convs', []))
+// user = { id, name, email, token }. Bản cũ đăng nhập giả không có token → coi như chưa đăng nhập
+const loadUser = () => { const u = load('user', null); return u?.token ? u : null }
 
 export function StoreProvider({ children }) {
-  const [user, setUser] = useState(() => load('user', null))
+  const [user, setUser] = useState(loadUser)
   const [list, setList] = useState(() => load('list', []))
   const [convs, setConvs] = useState(loadConvs)
   const [cur, setCurState] = useState(null)
@@ -32,7 +31,10 @@ export function StoreProvider({ children }) {
   const convsRef = useRef(convs)
   const pendingRef = useRef(null)
   const toastT = useRef()
+  const listRef = useRef(list)
+  const syncReady = useRef(false) // chỉ đẩy dữ liệu lên server sau khi đã tải xong dữ liệu tài khoản
   convsRef.current = convs
+  listRef.current = list
 
   useEffect(() => { persist('user', user) }, [user])
   useEffect(() => { persist('list', list) }, [list])
@@ -51,6 +53,45 @@ export function StoreProvider({ children }) {
     toastT.current = setTimeout(() => setToastMsg(null), 2200)
   }, [])
 
+  // Tải My List + lịch sử chat của tài khoản. merge = gộp thêm dữ liệu đang có trên máy (lúc vừa đăng nhập từ chế độ khách)
+  const pullState = useCallback(async (u, merge) => {
+    syncReady.current = false
+    const s = await authApi.getState(u.token)
+    const list2 = merge ? [...new Set([...s.list, ...listRef.current])] : s.list
+    const convs2 = merge ? [...s.convs, ...convsRef.current.filter((c) => !s.convs.some((x) => x.id === c.id))] : s.convs
+    setList(list2)
+    setConvs(cleanConvs(convs2))
+    syncReady.current = true
+  }, [])
+
+  const dropSession = useCallback((msg) => {
+    syncReady.current = false
+    setUser(null)
+    setList([])
+    setConvs([])
+    setCur(null)
+    if (msg) toast(msg)
+  }, [setCur, toast])
+
+  // Mở lại trang khi đang đăng nhập: kiểm tra token còn hạn rồi lấy dữ liệu mới nhất từ server
+  useEffect(() => {
+    if (!user) return
+    authApi.me(user.token).then(() => pullState(user, false)).catch((e) => {
+      if (e.status === 401) dropSession('Phiên đăng nhập đã hết hạn, hãy đăng nhập lại')
+      // mất kết nối: vẫn dùng bản lưu trên máy, tạm không đồng bộ
+    })
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Đồng bộ lên server (gom thay đổi trong 0,8 s rồi gửi 1 lần)
+  useEffect(() => {
+    if (!user || !syncReady.current) return
+    const t = setTimeout(() => {
+      authApi.putState(user.token, { list, convs: cleanConvs(convsRef.current) })
+        .catch((e) => { if (e.status === 401) dropSession('Phiên đăng nhập đã hết hạn, hãy đăng nhập lại') })
+    }, 800)
+    return () => clearTimeout(t)
+  }, [user, list, convs, dropSession])
+
   // Hành động cần đăng nhập: chạy ngay, hoặc mở popup và chạy sau khi login
   const requireAuth = useCallback((label, fn) => {
     if (user) return fn()
@@ -60,16 +101,22 @@ export function StoreProvider({ children }) {
   // keepPending: ẩn popup để sang trang login nhưng vẫn giữ thao tác đang chờ
   const closeGate = useCallback((keepPending) => { setGateLabel(null); if (keepPending !== true) pendingRef.current = null }, [])
 
-  const login = useCallback((name, email) => {
-    setUser({ name, email })
-    setList((l) => (l.length ? l : [27205, 666277, 496243, 329865, 313369]))
+  // session = { token, user } từ /api/auth/login | register. Trả về thao tác đang chờ (lưu phim, xem chi tiết…) nếu có
+  const login = useCallback(async (session) => {
+    const u = { ...session.user, token: session.token }
+    setUser(u)
     setGateLabel(null)
-    toast(`Xin chào ${name}! My List đã có sẵn vài phim mẫu.`)
+    try {
+      await pullState(u, true)
+      toast(`Xin chào ${u.name}!`)
+    } catch {
+      toast('Đã đăng nhập nhưng chưa tải được dữ liệu tài khoản')
+    }
     const p = pendingRef.current
     pendingRef.current = null
     return p
-  }, [toast])
-  const logout = useCallback(() => { setUser(null); toast('Đã đăng xuất') }, [toast])
+  }, [pullState, toast])
+  const logout = useCallback(() => dropSession('Đã đăng xuất'), [dropSession])
 
   const toggleList = useCallback((id, title) => {
     setList((l) => (l.includes(id) ? l.filter((x) => x !== id) : [id, ...l]))
@@ -100,6 +147,17 @@ export function StoreProvider({ children }) {
       const lastAi = [...(open?.msgs || [])].reverse().find((m) => m.role === 'ai' && m.done)
       const keep = (lastAi?.filters || []).filter((f) => !f.relaxed)
       if (keep.length) input = { ...input, filters: keep }
+    }
+    // Gửi kèm ≤ 5 lượt trước để engine hiểu "nó", "phim thứ 2", "thêm nữa"… (sửa câu cũ thì chỉ lấy phần trước câu đó)
+    if (input.text && !input.history) {
+      const prev = open ? (truncateAt != null ? open.msgs.slice(0, truncateAt) : open.msgs) : []
+      const history = []
+      prev.forEach((m, i) => {
+        const ai = prev[i + 1]
+        if (m.role !== 'user' || ai?.role !== 'ai' || !ai.done) return
+        history.push({ user: m.text, text: ai.text || '', ids: (ai.movies || []).map((x) => x.id), compare: ai.compare || undefined })
+      })
+      if (history.length) input = { ...input, history: history.slice(-5) }
     }
     // Hiện câu hỏi + khung "Đang suy luận" ngay, rồi cập nhật dần theo stream của engine
     setConvs((cs) => {
