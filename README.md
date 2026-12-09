@@ -13,9 +13,9 @@
 ![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 
-**11.025 phim & series được gợi ý** · **31.710 tên nhận diện được** · **95% gợi ý được chấm "hợp"** trên 100 câu hỏi thật
+**12.531 phim & series được gợi ý** · **31.710 tên nhận diện được** · **98% gợi ý được chấm "hợp"** trên 100 câu hỏi thật
 
-<img src="docs/steps/img/ui-2b-answer-top.png" alt="CineMind trả lời câu hỏi tìm phim, có chip lọc và điểm tương đồng" width="900">
+<img src="docs/img/ui-2b-answer-top.png" alt="CineMind trả lời câu hỏi tìm phim, có chip lọc và điểm tương đồng" width="900">
 
 </div>
 
@@ -50,8 +50,8 @@
 
 <table>
 <tr>
-<td width="50%"><img src="docs/steps/img/ui-7-drawer.png" alt="Chi tiết phim: hồ sơ cảm nhận và phim tương tự"><br><sub><b>Chi tiết phim</b> — hồ sơ cảm nhận do AI viết + phim tương tự</sub></td>
-<td width="50%"><img src="docs/steps/img/ui-3-refilter.png" alt="Gỡ chip lọc và tìm lại ngay"><br><sub><b>Gỡ chip lọc</b> — chạy lại ngay, không phải gõ lại câu hỏi</sub></td>
+<td width="50%"><img src="docs/img/ui-7-drawer.png" alt="Chi tiết phim: hồ sơ cảm nhận và phim tương tự"><br><sub><b>Chi tiết phim</b> — hồ sơ cảm nhận do AI viết + phim tương tự</sub></td>
+<td width="50%"><img src="docs/img/ui-3-refilter.png" alt="Gỡ chip lọc và tìm lại ngay"><br><sub><b>Gỡ chip lọc</b> — chạy lại ngay, không phải gõ lại câu hỏi</sub></td>
 </tr>
 </table>
 
@@ -121,10 +121,10 @@ flowchart LR
 
 | Đã thử                                                                    | Kết quả                                                        | Chi tiết                                     |
 | ---------------------------------------------------------------------------- | ---------------------------------------------------------------- | --------------------------------------------- |
-| Embedding: bge-m3 · text-embedding-3-large ·**gemini-embedding-001** | gemini thắng mọi chỉ số (Recall@100 0,904 vs 0,836 vs 0,665) | [steps/02](docs/steps/02-embedding.md)           |
-| Đa dạng hoá bằng MMR trước khi chấm                                   | bỏ — làm mất phim đúng                                     | [steps/08](docs/steps/08-eval100.md)             |
-| Rerank bằng qwen3-rerank                                                    | đắt gấp 4–5 lần Jev, không tốt hơn                       | [steps/08](docs/steps/08-eval100.md)             |
-| deepseek-v4-flash cho bước phân tích                                     | chậm gấp 2–3, đắt gấp 15, chỉ chính xác hơn rất ít   | [steps/07](docs/steps/07-series-jev-frontend.md) |
+| Embedding: bge-m3 · text-embedding-3-large ·**gemini-embedding-001** | gemini thắng mọi chỉ số (Recall@100 0,904 vs 0,836 vs 0,665) | [báo cáo §5](docs/BAO-CAO-DANH-GIA.md)           |
+| Đa dạng hoá bằng MMR trước khi chấm                                   | bỏ — làm mất phim đúng                                     | [báo cáo §5](docs/BAO-CAO-DANH-GIA.md)             |
+| Rerank bằng qwen3-rerank                                                    | đắt gấp 4–5 lần Jev, không tốt hơn                       | [báo cáo §5](docs/BAO-CAO-DANH-GIA.md)             |
+| deepseek-v4-flash cho bước phân tích                                     | chậm gấp 2–3, đắt gấp 15, chỉ chính xác hơn rất ít   | [báo cáo §5](docs/BAO-CAO-DANH-GIA.md) |
 | Cốt truyện Wikipedia thay tóm tắt khi embed                              | +1–2%, chưa đáng chi phí                                    | —                                            |
 
 </details>
@@ -154,7 +154,7 @@ py -3.12 -m venv .venv                           # Linux/macOS: python3.12 -m ve
 cd frontend && npm ci && npm run dev             # → http://localhost:5173/chat
 ```
 
-**Nạp dữ liệu lần đầu** — trong `backend/`, dùng Python của `.venv` (chi tiết: [`backend/README.md`](backend/README.md)):
+**Nạp dữ liệu lần đầu** — trong `backend/`, dùng Python của `.venv` (chi tiết: [docs/KIEN-TRUC.md](docs/KIEN-TRUC.md) mục 2):
 
 ```bash
 python etl/fetch_tmdb.py && python etl/load_db.py         # phim lẻ (~15k)
@@ -188,11 +188,14 @@ cinemind/
 │   ├── eval/                 bộ 40 câu có đáp án + 100 câu kiểu người dùng thật, các script đo
 │   ├── db/schema.sql
 │   └── docker-compose.yml
+├── tools/build_docx.py       xuất tài liệu Markdown → Word
 └── docs/
-    ├── engine-design.md      thiết kế chi tiết + hợp đồng API
-    ├── glossary.md           giải thích thuật ngữ & từng trường dữ liệu
-    ├── PROGRESS.md           trạng thái & việc còn lại
-    └── steps/00–08           nhật ký từng bước, có input/output thật làm bằng chứng
+    ├── HUONG-DAN-CAI-DAT.md  cài đặt & chạy từng bước
+    ├── KIEN-TRUC.md          kiến trúc, từng bước xử lý, dữ liệu, API, cấu hình, thuật ngữ
+    ├── kien-truc.html        bản trực quan có sơ đồ
+    ├── BAO-CAO-DANH-GIA.md   đánh giá, thực nghiệm, quyết định (+ bản .docx)
+    ├── CHANGELOG.md          lịch sử thay đổi & hướng phát triển
+    └── eval-results/         kết quả đánh giá gốc
 ```
 
 ---
@@ -249,23 +252,24 @@ cinemind/
 
 ## 📚 Tài liệu
 
-|                                                          |                                                                                  |
-| -------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| [Thiết kế engine](docs/engine-design.md)                  | Từng bước, công thức điểm, hợp đồng API                                |
-| [Thuật ngữ](docs/glossary.md)                             | RRF, embedding, hồ sơ phim, từng trường dữ liệu — giải thích dễ hiểu |
-| [Nhật ký](docs/steps)                                     | 9 bước xây dựng, mỗi bước có số liệu đo thật                         |
-| [Lộ trình](docs/ROADMAP.md)                               | Việc còn lại, ưu tiên, ước lượng, cách làm                            |
-| [Backend](backend/README.md) · [Frontend](frontend/README.md) | Cài đặt, ETL, cấu hình model                                                |
+| Tài liệu | Dành cho | Nội dung |
+|---|---|---|
+| [Hướng dẫn cài đặt](docs/HUONG-DAN-CAI-DAT.md) | Người cài, chạy | Từng bước trên Windows, xử lý lỗi thường gặp |
+| [Kiến trúc](docs/KIEN-TRUC.md) · [bản trực quan](docs/kien-truc.html) | Người đọc hiểu, sửa code | Luồng xử lý 7 bước, cơ sở dữ liệu, API, cấu hình, thuật ngữ |
+| [Báo cáo đánh giá](docs/BAO-CAO-DANH-GIA.md) ([.docx](docs/BAO-CAO-DANH-GIA.docx)) | Người bảo vệ, hội đồng | Phương pháp đo, số liệu, quyết định đã thử, hạn chế, câu hỏi thường gặp |
+| [Lịch sử thay đổi](docs/CHANGELOG.md) | Người tiếp quản | Các bước đã làm và hướng phát triển |
 
 ---
 
 ## 🧩 Giới hạn & hướng phát triển
 
-- [ ] Kiểu câu **"giống X nhưng …"** và pha trộn nhiều phim còn yếu nhất (36% rất hợp)
-- [ ] Series châu Á (Trung, Hàn, Thái) đã nhận diện được nhưng phần lớn chưa có hồ sơ → ít được gợi ý
-- [ ] Đăng nhập thật + lưu My List / lịch sử trên server (hiện lưu ở trình duyệt)
-- [ ] Cache câu hỏi lặp lại · xuất sẵn file dữ liệu để khỏi phải tự nạp từ đầu
+- [ ] Kiểu câu **"giống X nhưng …"** và pha trộn nhiều phim còn yếu nhất (~50% rất hợp)
+- [ ] Chưa cá nhân hoá theo My List / lịch sử
+- [ ] Phần lớn series châu Á đã nhận diện được tên nhưng chưa có hồ sơ → ít được gợi ý
+- [ ] Giới hạn lượt gọi + cache trước khi mở demo công khai
 - [ ] Tự cập nhật phim mới và trending hằng ngày
+
+Chi tiết: [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
 ---
 

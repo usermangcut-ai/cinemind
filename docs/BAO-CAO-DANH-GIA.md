@@ -5,7 +5,7 @@ Hệ thống tư vấn phim bằng hội thoại tiếng Việt · Cập nhật 
 > Tài liệu này gom toàn bộ **quá trình thử nghiệm, số liệu đo được và các quyết định** của dự án vào một chỗ.
 > Cấu trúc theo các mẫu tài liệu hay dùng cho hệ thống học máy: *Model Card* (mô tả hệ thống), *Evaluation Card*
 > (phương pháp, chỉ số, hạn chế), nhật ký thực nghiệm kiểu Elliot (cấu hình → bảng chỉ số → quyết định) và *Decision Record* (đã thử gì, vì sao chọn).
-> Số liệu chi tiết từng bước ở `docs/steps/`; kết quả gốc của lần đánh giá chính ở `docs/eval-results/`.
+> Các bước xây dựng: `docs/CHANGELOG.md`; kết quả gốc của lần đánh giá chính: `docs/eval-results/`.
 
 ## 1. Tóm tắt kết quả chính
 
@@ -51,7 +51,7 @@ Các nút trên giao diện (Phim giống, So sánh, Giới thiệu) gọi thẳ
 | **Tổng** | **31.710** | **12.531** | **24.053** |
 
 - **Nguồn**: TMDB API (thông tin, đội ngũ, từ khoá, tên tiếng Việt), điểm IMDb. Ảnh poster không lưu trong cơ sở dữ liệu, tải trực tiếp từ `image.tmdb.org`.
-- **Hồ sơ phim**: LLM đọc thông tin TMDB và viết 8 mục (tâm trạng, nhịp, chủ đề, tông, kiểu kết, phong cách, hợp với ai, hay được tìm). Lần đầu viết văn xuôi thì LLM chỉ kể lại cốt truyện → chuyển sang ép JSON 8 trường (`steps/01`).
+- **Hồ sơ phim**: LLM đọc thông tin TMDB và viết 8 mục (tâm trạng, nhịp, chủ đề, tông, kiểu kết, phong cách, hợp với ai, hay được tìm). Lần đầu viết văn xuôi thì LLM chỉ kể lại cốt truyện → chuyển sang ép JSON 8 trường.
 - **Vector**: `gemini-embedding-001`, 3072 chiều, lưu dạng `halfvec` với chỉ mục HNSW.
 - **Thiên lệch đã biết**: phim được làm hồ sơ theo thứ tự nhiều lượt vote → nghiêng về phim phổ biến, phim Mỹ; phim Việt ít (TMDB có ít dữ liệu).
 
@@ -202,21 +202,21 @@ Chênh lệch nhỏ hơn mức dao động giữa các lần chạy (±0,03) →
 
 | # | Đã thử | Kết quả đo | Quyết định | Chi tiết |
 |---|---|---|---|---|
-| 1 | bge-m3 / text-embedding-3-large / gemini-embedding-001 | gemini thắng mọi chỉ số (R@100 0,904 / 0,836 / 0,665) | Dùng gemini | steps/02 |
-| 2 | Hồ sơ phim dạng văn xuôi | LLM kể lại cốt truyện thay vì mô tả cảm giác | Ép JSON 8 trường | steps/01 |
-| 3 | Nguồn keyword (full-text) trong RRF | Trên kho 3.789 làm giảm nDCG (0,386 → 0,409 khi tắt) | Tắt | steps/03 |
-| 4 | MMR đa dạng hoá ở ⑤ | Giữ được ít phim đúng hơn (0,580 vs 0,595) | Bỏ | steps/08 |
-| 5 | Một LLM vừa chấm vừa viết | Chậm, điểm "đội ngũ" bị chấm bừa | Tách: Jev chấm, LLM viết, đội ngũ tính bằng code | steps/05, 07 |
-| 6 | deepseek-v4-flash cho ① | Chậm ×2–3, đắt ×15, chỉ chính xác hơn rất ít | Không dùng | steps/07 |
-| 7 | gpt-5.4-mini / gpt-4.1 cho ① | Bỏ sót điều kiện / không hơn bản mini | Giữ gpt-4.1-mini | steps/05, 09 |
-| 8 | qwen3-rerank cho ⑥ | Đắt ×4–5 Jev, không tốt hơn | Không dùng | steps/08 |
-| 9 | Jev chấm 25 / 40 / 60 phim | Chênh < mức dao động | Chốt 40 | steps/08 |
-| 10 | Để LLM tự chọn tỉ lệ "giống X ↔ đúng chủ đề" | Cùng câu lúc 0,35 lúc 0,8 → kết quả nhảy | Bỏ, dùng tỉ lệ cố định | steps/07 |
-| 11 | Jev hỏi thêm "vi phạm điều kiện bắt buộc" | Rất hợp 65% → 78% (100 câu) | Áp dụng | steps/09 |
-| 12 | Sửa riêng "giống X nhưng…" (giảm trọng số X) | 30 câu: rất hợp 49% → 55% nhưng top 3 97% → 93% — trong mức dao động | Không áp dụng | PROGRESS bước 10 |
+| 1 | bge-m3 / text-embedding-3-large / gemini-embedding-001 | gemini thắng mọi chỉ số (R@100 0,904 / 0,836 / 0,665) | Dùng gemini | bước 2 |
+| 2 | Hồ sơ phim dạng văn xuôi | LLM kể lại cốt truyện thay vì mô tả cảm giác | Ép JSON 8 trường | bước 1 |
+| 3 | Nguồn keyword (full-text) trong RRF | Trên kho 3.789 làm giảm nDCG (0,386 → 0,409 khi tắt) | Tắt | bước 3 |
+| 4 | MMR đa dạng hoá ở ⑤ | Giữ được ít phim đúng hơn (0,580 vs 0,595) | Bỏ | bước 8 |
+| 5 | Một LLM vừa chấm vừa viết | Chậm, điểm "đội ngũ" bị chấm bừa | Tách: Jev chấm, LLM viết, đội ngũ tính bằng code | bước 5, 7 |
+| 6 | deepseek-v4-flash cho ① | Chậm ×2–3, đắt ×15, chỉ chính xác hơn rất ít | Không dùng | bước 7 |
+| 7 | gpt-5.4-mini / gpt-4.1 cho ① | Bỏ sót điều kiện / không hơn bản mini | Giữ gpt-4.1-mini | bước 5, 9 |
+| 8 | qwen3-rerank cho ⑥ | Đắt ×4–5 Jev, không tốt hơn | Không dùng | bước 8 |
+| 9 | Jev chấm 25 / 40 / 60 phim | Chênh < mức dao động | Chốt 40 | bước 8 |
+| 10 | Để LLM tự chọn tỉ lệ "giống X ↔ đúng chủ đề" | Cùng câu lúc 0,35 lúc 0,8 → kết quả nhảy | Bỏ, dùng tỉ lệ cố định | bước 7 |
+| 11 | Jev hỏi thêm "vi phạm điều kiện bắt buộc" | Rất hợp 65% → 78% (100 câu) | Áp dụng | bước 9 |
+| 12 | Sửa riêng "giống X nhưng…" (giảm trọng số X) | 30 câu: rất hợp 49% → 55% nhưng top 3 97% → 93% — trong mức dao động | Không áp dụng | bước 10 |
 | 13 | Cốt truyện Wikipedia thay tóm tắt TMDB khi embed | Test 40 phim: +1–2% | Chưa đáng chi phí | `etl/fetch_plots.py` |
-| 14 | Engine chạy theo từng lượt | Hỏng 3/5 kịch bản hội thoại | Gửi ≤ 5 lượt + viết lại câu | steps/10 |
-| 15 | Provider gỡ `gemini-embedding-001` | Gọi thẳng Google AI Studio, vector giống hệt (cosine 1,0) | Không phải embed lại | steps/10 |
+| 14 | Engine chạy theo từng lượt | Hỏng 3/5 kịch bản hội thoại | Gửi ≤ 5 lượt + viết lại câu | bước 10 |
+| 15 | Provider gỡ `gemini-embedding-001` | Gọi thẳng Google AI Studio, vector giống hệt (cosine 1,0) | Không phải embed lại | bước 10 |
 
 ## 6. Lỗi phát hiện khi đánh giá và cách sửa
 

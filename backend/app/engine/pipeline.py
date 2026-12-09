@@ -223,7 +223,7 @@ def _recommend(conn, q, active, dropped, steps, timing, t0, qvec_future=None, em
     t = time.time()
     kw_text = " ".join(dict.fromkeys(x for x in [soft.get("text"), q["text"]] if x))
     ranked, sizes = retrieve(conn, where, params, qvec, kw_text, ref, soft.get("prefer_runtime"))
-    # ⑤ lấy thẳng top RRF (đo: MMR làm mất phim đúng vì phim user muốn hay "na ná nhau"; xem steps/08)
+    # ⑤ lấy thẳng top RRF (đo: MMR làm mất phim đúng vì phim user muốn hay "na ná nhau"; xem docs/BAO-CAO-DANH-GIA.md mục 4.2)
     skip = set(q.get("exclude_ids") or [])  # "thêm vài phim nữa" → bỏ phim đã gợi ý ở các lượt trước
     pool = [i for i in ranked if i not in skip][:config.POOL_N]
     timing["retrieve"] = time.time() - t

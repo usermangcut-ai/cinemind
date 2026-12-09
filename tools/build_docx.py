@@ -1,5 +1,5 @@
 """Chuyển 1 file Markdown (tiêu đề, đoạn, danh sách, bảng, trích dẫn) -> .docx.
-Chạy:  python docs/build_docx.py docs/BAO-CAO-DANH-GIA.md docs/BAO-CAO-DANH-GIA.docx   (cần: pip install python-docx)
+Chạy:  python tools/build_docx.py docs/BAO-CAO-DANH-GIA.md docs/BAO-CAO-DANH-GIA.docx   (cần: pip install python-docx)
 """
 import re
 import sys

@@ -459,7 +459,7 @@ li{margin-bottom:6px}
 │  ├─ requirements.lock.txt  khoá đúng phiên bản thư viện
 │  ├─ db/schema.sql     tạo bảng + index
 │  └─ docker-compose.yml  DB
-├─ docs/                thiết kế, nhật ký steps/, HUONG-DAN-CAI-DAT.md
+├─ docs/                KIEN-TRUC.md, HUONG-DAN-CAI-DAT.md, BAO-CAO-DANH-GIA, CHANGELOG.md
 └─ SETUP-CLAUDE.md      cho Claude Code trên máy khách tự cài</pre>
 </div>
 <div>
@@ -489,14 +489,14 @@ li{margin-bottom:6px}
 <div class="scroll"><table class="stack no">
 <thead><tr><th>Đã thử</th><th>Vì sao bỏ</th><th>Bằng chứng</th></tr></thead>
 <tbody>
-<tr><td>bge-m3, text-embedding-3-large</td><td>gemini thắng mọi chỉ số (Recall@100 0,904 so với 0,836 và 0,665)</td><td>steps/02</td></tr>
-<tr><td>MMR đa dạng hoá ở ⑤</td><td>đẩy mất phim đúng; lấy thẳng top 40 RRF tốt hơn</td><td>steps/08</td></tr>
-<tr><td>Nguồn từ khoá full-text</td><td>trên kho lớn làm giảm nDCG@10</td><td>steps/03</td></tr>
-<tr><td>deepseek-v4-flash cho ①</td><td>chậm ×2–3, đắt ×15, chỉ chính xác hơn rất ít</td><td>steps/07</td></tr>
-<tr><td>gpt-5.4-mini cho ①</td><td>hay bỏ sót filter</td><td>steps/05, 07</td></tr>
-<tr><td>qwen3-rerank thay Jev</td><td>đắt ×4–5, không tốt hơn</td><td>steps/08</td></tr>
-<tr><td>Jev chấm 25 / 60 phim</td><td>chênh nhỏ hơn độ dao động, chốt 40</td><td>steps/08</td></tr>
-<tr><td>LLM tự chọn tỉ lệ “giống X ↔ chủ đề”</td><td>không ổn định, cùng câu lúc 0,35 lúc 0,8</td><td>steps/07</td></tr>
+<tr><td>bge-m3, text-embedding-3-large</td><td>gemini thắng mọi chỉ số (Recall@100 0,904 so với 0,836 và 0,665)</td><td>bước 2</td></tr>
+<tr><td>MMR đa dạng hoá ở ⑤</td><td>đẩy mất phim đúng; lấy thẳng top 40 RRF tốt hơn</td><td>bước 8</td></tr>
+<tr><td>Nguồn từ khoá full-text</td><td>trên kho lớn làm giảm nDCG@10</td><td>bước 3</td></tr>
+<tr><td>deepseek-v4-flash cho ①</td><td>chậm ×2–3, đắt ×15, chỉ chính xác hơn rất ít</td><td>bước 7</td></tr>
+<tr><td>gpt-5.4-mini cho ①</td><td>hay bỏ sót filter</td><td>bước 5, 7</td></tr>
+<tr><td>qwen3-rerank thay Jev</td><td>đắt ×4–5, không tốt hơn</td><td>bước 8</td></tr>
+<tr><td>Jev chấm 25 / 60 phim</td><td>chênh nhỏ hơn độ dao động, chốt 40</td><td>bước 8</td></tr>
+<tr><td>LLM tự chọn tỉ lệ “giống X ↔ chủ đề”</td><td>không ổn định, cùng câu lúc 0,35 lúc 0,8</td><td>bước 7</td></tr>
 <tr><td>“Giống X nhưng…” (ref_diff)</td><td>không hơn mức dao động; chốt bản AI 28/10</td><td>bước 10</td></tr>
 </tbody></table></div>
 </div></section>
