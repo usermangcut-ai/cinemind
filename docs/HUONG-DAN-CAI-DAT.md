@@ -1,5 +1,8 @@
 # Hướng dẫn cài CineMind lên máy khác (Windows)
 
+> 🤖 Máy khách có **Claude Code**? Clone repo xong, mở Claude trong thư mục `cinemind` và gõ:
+> *"đọc SETUP-CLAUDE.md và làm theo"*. Claude sẽ tự làm các bước dưới đây, chỉ hỏi bạn đường dẫn file dump và file `.env`.
+
 Đọc hết phần 1 trước khi làm. Các lệnh bên dưới gõ trong **PowerShell** (bấm Start, gõ "PowerShell", mở lên).
 Mỗi khối lệnh copy dán vào rồi Enter, chạy xong mới sang khối tiếp theo.
 
@@ -15,6 +18,21 @@ Mỗi khối lệnh copy dán vào rồi Enter, chạy xong mới sang khối ti
 
 Có file dữ liệu thì máy khách **không phải chạy lại** phần kéo phim từ TMDB và viết hồ sơ (phần đó mất ~20 USD và vài tiếng).
 Chỉ việc "đổ" file vào database là dùng được ngay.
+
+**File `cinemind.dump` là gì?** Là bản sao lưu cả database đóng thành 1 file (giống file `.zip`, nhưng là định dạng riêng của PostgreSQL,
+mở bằng Notepad không đọc được). Sang máy khách thì "đổ" nó vào một database rỗng:
+```
+Máy khách lúc đầu                    Sau khi đổ dump vào (bước 4)
+┌───────────────────────┐            ┌───────────────────────────┐
+│ Docker: Postgres      │            │ Docker: Postgres          │
+│   database RỖNG       │  ────────▶ │   31.710 phim, vector…    │
+│ (docker compose up)   │ pg_restore │ (giống hệt máy bàn giao)  │
+└───────────────────────┘            └───────────────────────────┘
+```
+Đổ xong thì dữ liệu nằm hẳn trong Docker của máy khách. File dump không cần nữa (xoá hoặc giữ làm dự phòng).
+
+**Vì sao dùng Docker?** Code chỉ cần *một Postgres có pgvector*. Docker dựng sẵn cái đó bằng 1 lệnh. Cài Postgres thẳng vào Windows
+cũng được, nhưng phần pgvector phải tự biên dịch, rất dễ lỗi.
 
 Sơ đồ khi chạy:
 ```
