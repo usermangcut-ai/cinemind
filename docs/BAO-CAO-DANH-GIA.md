@@ -5,7 +5,7 @@ Hệ thống tư vấn phim bằng hội thoại tiếng Việt · Cập nhật 
 > Tài liệu này gom toàn bộ **quá trình thử nghiệm, số liệu đo được và các quyết định** của dự án vào một chỗ.
 > Cấu trúc theo các mẫu tài liệu hay dùng cho hệ thống học máy: *Model Card* (mô tả hệ thống), *Evaluation Card*
 > (phương pháp, chỉ số, hạn chế), nhật ký thực nghiệm kiểu Elliot (cấu hình → bảng chỉ số → quyết định) và *Decision Record* (đã thử gì, vì sao chọn).
-> Mọi con số đều có file kết quả gốc trong thư mục `docs/eval-results/` và nhật ký chi tiết trong `docs/steps/`.
+> Số liệu chi tiết từng bước ở `docs/steps/`; kết quả gốc của lần đánh giá chính ở `docs/eval-results/`.
 
 ## 1. Tóm tắt kết quả chính
 
@@ -213,7 +213,7 @@ Chênh lệch nhỏ hơn mức dao động giữa các lần chạy (±0,03) →
 | 9 | Jev chấm 25 / 40 / 60 phim | Chênh < mức dao động | Chốt 40 | steps/08 |
 | 10 | Để LLM tự chọn tỉ lệ "giống X ↔ đúng chủ đề" | Cùng câu lúc 0,35 lúc 0,8 → kết quả nhảy | Bỏ, dùng tỉ lệ cố định | steps/07 |
 | 11 | Jev hỏi thêm "vi phạm điều kiện bắt buộc" | Rất hợp 65% → 78% (100 câu) | Áp dụng | steps/09 |
-| 12 | Sửa riêng "giống X nhưng…" (giảm trọng số X) | 30 câu: rất hợp 49% → 55% nhưng top 3 97% → 93% — trong mức dao động | Không áp dụng | `eval-results/giong-X-nhung-buoc10` |
+| 12 | Sửa riêng "giống X nhưng…" (giảm trọng số X) | 30 câu: rất hợp 49% → 55% nhưng top 3 97% → 93% — trong mức dao động | Không áp dụng | PROGRESS bước 10 |
 | 13 | Cốt truyện Wikipedia thay tóm tắt TMDB khi embed | Test 40 phim: +1–2% | Chưa đáng chi phí | `etl/fetch_plots.py` |
 | 14 | Engine chạy theo từng lượt | Hỏng 3/5 kịch bản hội thoại | Gửi ≤ 5 lượt + viết lại câu | steps/10 |
 | 15 | Provider gỡ `gemini-embedding-001` | Gọi thẳng Google AI Studio, vector giống hệt (cosine 1,0) | Không phải embed lại | steps/10 |
@@ -254,13 +254,12 @@ Chênh lệch nhỏ hơn mức dao động giữa các lần chạy (±0,03) →
 | Tầng E — hội thoại | `python -m eval.multiturn out.md --only=S1,S2,S3` | ~5 cent / kịch bản |
 
 Kết quả gốc đã lưu sẵn (không cần chạy lại):
-| Thư mục `docs/eval-results/` | Nội dung |
+| File trong `docs/eval-results/` | Nội dung |
 |---|---|
-| `eval100-buoc08/`, `eval100-buoc09/` | Báo cáo + điểm giám khảo từng phim của 100 câu (`judged.jsonl`: câu hỏi, 10 phim, điểm, lý do chấm) |
-| `boi-canh-buoc09/truoc`, `/sau` | Bộ 16 câu bối cảnh trước / sau bước 9 |
-| `giong-X-nhung-buoc10/truoc`, `/sau` | Thử nghiệm "giống X nhưng…" (không áp dụng) |
-| `so-sanh-model/` | So embedding (top 10 từng model, số liệu từng câu), engine lõi, so LLM, so rerank, parse_eval |
-| `nhieu-luot-buoc10/` | Log hội thoại thật trước / sau khi sửa ngữ cảnh |
+| `eval100-ket-qua.md` | Bảng kết quả 100 câu theo nhóm |
+| `eval100-cham-tung-cau.jsonl` | Từng câu: 10 phim engine trả + điểm giám khảo 0/1/2 kèm lý do chấm |
+| `so-sanh-embedding.md` | Top 10 của 3 model embedding cho cùng câu hỏi |
+| `hoi-thoai-nhieu-luot.md` | Log 9 kịch bản hội thoại nhiều lượt chạy thật |
 
 Môi trường: Python 3.12 + `requirements.lock.txt`, Node ≥ 18 + `npm ci`, PostgreSQL 16 + pgvector 0.8 (Docker). Chi tiết: `docs/HUONG-DAN-CAI-DAT.md`.
 
