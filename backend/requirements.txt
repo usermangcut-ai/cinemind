@@ -1,13 +1,15 @@
-fastapi
-uvicorn[standard]
-httpx
-numpy
-psycopg[binary]
-psycopg-pool
-pgvector
-python-dotenv
-bcrypt
-PyJWT
+# Thư viện trực tiếp (đã khoá phiên bản đang chạy tốt). Cài đúng toàn bộ cây phụ thuộc: pip install -r requirements.lock.txt
+# Cần Python 3.12 (đã test 3.12.6). numpy 2.5 không hỗ trợ Python < 3.11.
+fastapi==0.162.0
+uvicorn[standard]==0.54.0
+httpx==0.28.1
+numpy==2.5.4
+psycopg[binary]==3.3.6
+psycopg-pool==3.3.3
+pgvector==0.5.1
+python-dotenv==1.2.4
+bcrypt==5.1.0
+PyJWT==2.15.1
 # Optional - only for EMBED_MODEL=bge-m3 (local, ~2 GB):
 # torch
 # FlagEmbedding

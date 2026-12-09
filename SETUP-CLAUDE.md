@@ -29,13 +29,23 @@ dữ liệu lấy từ file dump có sẵn (KHÔNG nạp lại từ đầu).
 ```
 git --version      # bất kỳ
 docker --version   # Docker Desktop, phải ĐANG CHẠY: `docker info` không lỗi
-python --version   # 3.11–3.12 (đã test 3.12.6). Windows: nếu mở Microsoft Store thì thử `py -3.12`
-node --version     # ≥ 18 (đã test 24)
+python --version   # PHẢI là 3.12.x (đã test 3.12.6). Windows có nhiều bản: dùng `py -3.12 --version`; không có 3.12 → nhờ người dùng cài 3.12
+node --version     # ≥ 18 (đã test 24.15). `npm --version` cũng phải chạy
 ```
 Thiếu thì đưa link: Docker Desktop https://www.docker.com/products/docker-desktop · Python https://www.python.org/downloads/ (tick "Add to PATH")
 · Node LTS https://nodejs.org · Git https://git-scm.com. Docker Desktop chưa chạy → nhờ người dùng mở và chờ "Engine running".
 
+### Môi trường đã test (khoá phiên bản, cài đúng y hệt)
+| Thành phần | Phiên bản | Khoá ở đâu |
+|---|---|---|
+| Python | 3.12.6 | `backend/.python-version` |
+| Thư viện Python | fastapi 0.162.0, uvicorn 0.54.0, psycopg 3.3.6, numpy 2.5.4, pgvector 0.5.1, bcrypt 5.1.0… (30 gói) | `backend/requirements.lock.txt` (đủ cả cây phụ thuộc) |
+| Node / thư viện web | Node ≥ 18 · react 18.3.1, vite 6.0.7 | `frontend/package-lock.json` → cài bằng `npm ci` |
+| Database | PostgreSQL 16 + pgvector 0.8.x | image `pgvector/pgvector:pg16` trong `backend/docker-compose.yml` |
+Không nâng cấp / đổi phiên bản thư viện. Không dùng `pip install -r requirements.txt` hay `npm install` (có thể kéo bản mới hơn).
+
 ## 3. Các bước (từ thư mục gốc repo)
+Làm **tuần tự**. Mỗi bước có điều kiện "đạt": chưa đạt thì **dừng**, xem mục 5, không sang bước sau.
 
 ### 3.1 Database
 ```bash
@@ -60,16 +70,19 @@ Vài dòng "already exists"/warning là bình thường nếu số đếm đúng
 ### 3.3 Backend
 ```bash
 cd backend
-python -m venv .venv
-.venv/Scripts/python -m pip install -r requirements.txt      # Linux/macOS: .venv/bin/python
+py -3.12 -m venv .venv            # Linux/macOS: python3.12 -m venv .venv
+.venv/Scripts/python --version     # đạt: Python 3.12.x
+.venv/Scripts/python -m pip install -r requirements.lock.txt     # Linux/macOS: .venv/bin/python
+.venv/Scripts/python -c "import fastapi, psycopg, pgvector, numpy, bcrypt, jwt; print('ok')"   # đạt: ok
 ```
-Thư viện nhẹ (FastAPI, psycopg, numpy…), không cần GPU, không tải model. `torch` / `FlagEmbedding` trong requirements bị comment: **không cài**.
+Thư viện nhẹ, không cần GPU, không tải model. `torch` / `FlagEmbedding` (comment trong requirements.txt): **không cài**.
 
 ### 3.4 Frontend
 ```bash
 cd frontend
-npm install
+npm ci                              # cài đúng theo package-lock.json
 ```
+Đạt: không có dòng `npm error`. (Warning / "vulnerabilities" là bình thường, **không** chạy `npm audit fix`.)
 Không cần file `.env` cho frontend (mặc định gọi `http://localhost:8000`; đổi bằng `VITE_API_URL`).
 
 ### 3.5 Chạy (2 tiến trình nền, để chạy tiếp)
@@ -107,6 +120,8 @@ tức frontend không gọi được backend → kiểm tra backend còn chạy 
 | `503 No available channel` / treo 30–90 s | Provider shopaikey quá tải tạm thời; code đã tự thử lại. Chờ rồi thử lại, không đổi model |
 | Hết quota / hết tiền | Người dùng nạp thêm trên shopaikey. Xem mức dùng (đơn vị cent): `GET {LLM_BASE_URL}/dashboard/billing/subscription` và `/dashboard/billing/usage` với header `Authorization: Bearer <LLM_API_KEY>` |
 | `UnicodeEncodeError ... cp1252` | Đặt `PYTHONIOENCODING=utf-8` |
+| `npm ci` báo `EPERM ... unlink` | Có tiến trình vite/esbuild cũ đang giữ file (thường do lần chạy trước chưa tắt hẳn) → tắt cửa sổ `npm run dev` cũ / tiến trình node của thư mục này, chạy lại `npm ci` |
+| `pip install` lỗi build / `No matching distribution` | Sai bản Python (không phải 3.12) → tạo lại `.venv` bằng `py -3.12` |
 | Số phim = 0 sau restore | Sai đường dẫn file dump hoặc restore chưa chạy xong → làm lại 3.2 |
 | Ảnh poster không hiện | Mạng chặn `image.tmdb.org` (hiếm) → bật Cloudflare WARP / DNS 1.1.1.1 |
 

@@ -63,16 +63,18 @@ Trình duyệt (localhost:5173)  →  Backend Python (localhost:8000)  →  Data
 |---|---|---|---|
 | **Git** | Tải code về | https://git-scm.com/download/win | Cứ Next hết |
 | **Docker Desktop** | Chạy database | https://www.docker.com/products/docker-desktop | Cài xong **khởi động lại máy**. Nếu nó đòi cài WSL thì đồng ý. Mở Docker Desktop, chờ góc dưới hiện "Engine running" |
-| **Python 3.12** | Chạy backend | https://www.python.org/downloads/ | ✅ **Tick "Add python.exe to PATH"** ở màn hình đầu tiên |
+| **Python 3.12** | Chạy backend | https://www.python.org/downloads/ (chọn bản **3.12.x**, không lấy bản mới hơn) | ✅ **Tick "Add python.exe to PATH"** ở màn hình đầu tiên |
 | **Node.js (bản LTS)** | Chạy giao diện web | https://nodejs.org | Cứ Next hết |
 
 Kiểm tra đã cài đủ (mở PowerShell **mới**):
 ```powershell
 git --version
 docker --version
-python --version
+py -3.12 --version
 node --version
 ```
+`py -3.12 --version` phải ra **Python 3.12.x**. Mọi thư viện đã được khoá đúng phiên bản đã chạy thử (file `backend/requirements.lock.txt`
+và `frontend/package-lock.json`), nên máy nào cài cũng ra y hệt.
 Lệnh nào báo lỗi "not recognized" là phần mềm đó chưa cài hoặc chưa khởi động lại PowerShell.
 
 ---
@@ -116,16 +118,17 @@ docker exec cinemind-db psql -U cinemind -d cinemind -c "select count(*) phim, c
 
 ### Bước 5: Cài backend
 ```powershell
-python -m venv .venv
-.venv\Scripts\python -m pip install -r requirements.txt
+py -3.12 -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.lock.txt
 ```
 Mất khoảng 1–2 phút (tải thư viện).
 
 ### Bước 6: Cài giao diện web
 ```powershell
 cd ..\frontend
-npm install
+npm ci
 ```
+Hiện chữ "vulnerabilities" là bình thường, bỏ qua.
 
 ---
 

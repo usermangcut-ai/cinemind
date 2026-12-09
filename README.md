@@ -143,12 +143,12 @@ cp .env.example .env                 # điền LLM_API_KEY, GOOGLE_API_KEY (+ TM
 docker compose up -d                 # PostgreSQL 16 + pgvector
 
 # 2. Backend
-python -m venv .venv
-.venv/Scripts/pip install -r requirements.txt     # Linux/macOS: .venv/bin/pip
+py -3.12 -m venv .venv                           # Linux/macOS: python3.12 -m venv .venv
+.venv/Scripts/python -m pip install -r requirements.lock.txt   # đúng phiên bản đã test; Linux/macOS: .venv/bin/python
 .venv/Scripts/python -m uvicorn app.main:app --port 8000
 
 # 3. Frontend (terminal khác)
-cd frontend && npm install && npm run dev        # → http://localhost:5173/chat
+cd frontend && npm ci && npm run dev             # → http://localhost:5173/chat
 ```
 
 **Nạp dữ liệu lần đầu** — trong `backend/`, dùng Python của `.venv` (chi tiết: [`backend/README.md`](backend/README.md)):
